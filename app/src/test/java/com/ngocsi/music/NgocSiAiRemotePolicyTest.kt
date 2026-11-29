@@ -1926,5 +1926,39 @@ class NgocSiAiRemotePolicyTest {
         assertEquals("_SERVER", ngocSiAiFirebaseAiSdkDiagnosticSuffix(null, "ServerException"))
         assertEquals("_HTTP_403", ngocSiAiFirebaseAiSdkDiagnosticSuffix("403", "UnknownException"))
     }
-}
 
+    @Test
+    fun responseStoppedExceptionUsesStructuredFirebaseReasonWithoutLeakingProviderText() {
+        val promptBlocked = buildNgocSiAiResponseStoppedDiagnostic(
+            isYoutubeUrlInput = true,
+            promptBlockReason = "SAFETY",
+            finishReason = "OTHER"
+        )
+        assertTrue(promptBlocked.contains("Lý do chặn: SAFETY"))
+        assertTrue(promptBlocked.contains("VIDEO_PROMPT_BLOCKED_SAFETY"))
+
+        val safetyStopped = buildNgocSiAiResponseStoppedDiagnostic(
+            isYoutubeUrlInput = true,
+            promptBlockReason = null,
+            finishReason = "SAFETY"
+        )
+        assertTrue(safetyStopped.contains("bộ lọc an toàn"))
+        assertTrue(safetyStopped.contains("VIDEO_RESPONSE_STOPPED_SAFETY"))
+
+        val tokenLimit = buildNgocSiAiResponseStoppedDiagnostic(
+            isYoutubeUrlInput = false,
+            promptBlockReason = null,
+            finishReason = "MAX_TOKENS"
+        )
+        assertTrue(tokenLimit.contains("giới hạn độ dài đầu ra"))
+        assertTrue(tokenLimit.contains("VIDEO_RESPONSE_STOPPED_MAX_TOKENS"))
+
+        val generic = buildNgocSiAiResponseStoppedDiagnostic(
+            isYoutubeUrlInput = true,
+            promptBlockReason = null,
+            finishReason = null
+        )
+        assertTrue(generic.contains("chưa có metadata kết thúc cụ thể"))
+        assertTrue(generic.contains("VIDEO_RESPONSE_STOPPED"))
+    }
+}

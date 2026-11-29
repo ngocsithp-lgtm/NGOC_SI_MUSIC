@@ -127,6 +127,54 @@ internal fun shouldDownloadNgocSiAiDiagnosticVideoSample(
 ): Boolean = videoCapabilityDiagnosticRequested && !hasActiveQuotaCooldown
 
 /**
+ * Interpret the structured metadata carried by Firebase's ResponseStoppedException.
+ * Only enum-like reasons are surfaced; provider messages and URLs are never exposed.
+ */
+internal fun buildNgocSiAiResponseStoppedDiagnostic(
+    isYoutubeUrlInput: Boolean,
+    promptBlockReason: String?,
+    finishReason: String?
+): String {
+    val target = if (isYoutubeUrlInput) "URL YouTube" else "video"
+    val blockedReason = normalizeNgocSiAiResponseStopReason(promptBlockReason)
+    if (blockedReason != null) {
+        return "Gemini đã chặn yêu cầu phân tích $target trước khi tạo câu trả lời. " +
+            "Lý do chặn: $blockedReason. Mã chẩn đoán: VIDEO_PROMPT_BLOCKED_$blockedReason."
+    }
+
+    val stoppedReason = normalizeNgocSiAiResponseStopReason(finishReason)
+        ?: return "Firebase AI Logic đã dừng phản hồi khi xử lý $target; chưa có metadata kết thúc cụ thể. " +
+            "Ứng dụng không tự gửi lại yêu cầu để tránh tiêu tốn quota. Mã chẩn đoán: VIDEO_RESPONSE_STOPPED."
+
+    return when (stoppedReason) {
+        "SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "IMAGE_SAFETY" ->
+            "Gemini đã dừng phản hồi $target do bộ lọc an toàn. " +
+                "Lý do: $stoppedReason. Mã chẩn đoán: VIDEO_RESPONSE_STOPPED_$stoppedReason."
+        "MAX_TOKENS" ->
+            "Gemini đã dừng phản hồi $target khi chạm giới hạn độ dài đầu ra. " +
+                "Mã chẩn đoán: VIDEO_RESPONSE_STOPPED_MAX_TOKENS."
+        "RECITATION", "IMAGE_RECITATION" ->
+            "Gemini đã dừng phản hồi $target do bộ lọc nội dung trùng lặp hoặc trích dẫn. " +
+                "Mã chẩn đoán: VIDEO_RESPONSE_STOPPED_$stoppedReason."
+        "STOP" ->
+            "Gemini đã kết thúc lượt xử lý $target nhưng không trả về văn bản phân tích hợp lệ. " +
+                "Mã chẩn đoán: VIDEO_RESPONSE_STOPPED_STOP."
+        else ->
+            "Gemini đã dừng phản hồi $target. Lý do kết thúc: $stoppedReason. " +
+                "Ứng dụng không tự gửi lại yêu cầu để tránh tiêu tốn quota. " +
+                "Mã chẩn đoán: VIDEO_RESPONSE_STOPPED_$stoppedReason."
+    }
+}
+
+private fun normalizeNgocSiAiResponseStopReason(value: String?): String? =
+    value
+        ?.trim()
+        ?.uppercase()
+        ?.filter { it in 'A'..'Z' || it in '0'..'9' || it == '_' }
+        ?.take(48)
+        ?.takeIf { it.isNotBlank() }
+
+/**
  * Convert the MP4 canary's transport failure into a safe, actionable diagnostic.
  * Do not expose raw URLs, proxy details, certificates, or arbitrary exception text.
  */

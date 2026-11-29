@@ -12,6 +12,7 @@ import com.google.firebase.ai.type.FunctionDeclaration
 import com.google.firebase.ai.type.FunctionResponsePart
 import com.google.firebase.ai.type.Schema
 import com.google.firebase.ai.type.Tool
+import com.google.firebase.ai.type.ResponseStoppedException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -572,6 +573,27 @@ internal class NgocSiAiRemoteClient(context: Context) {
             NgocSiAiReply(answer = answer)
         } catch (cancelled: CancellationException) {
             throw cancelled
+        } catch (stopped: ResponseStoppedException) {
+            if (multimodalUserMessage == null) {
+                val safeMessage = toSafeMessage(
+                    stopped,
+                    isVideoCapabilityDiagnostic = videoCapabilityDiagnosticRequested,
+                    isYoutubeVideoInput = youtubeVideoAnalysisUri != null && !videoCapabilityDiagnosticRequested,
+                    isYoutubeUrlCapabilityDiagnostic = youtubeUrlCapabilityDiagnosticRequested
+                )
+                persistQuotaCooldownIfNeeded(safeMessage, selectedModelName)
+                throw NgocSiAiRemoteException(safeMessage)
+            }
+            // The SDK exposes the full server response even when generation stops early.
+            // Preserve only documented reason enums; never surface raw provider messages.
+            val stoppedResponse = stopped.response
+            val safeMessage = buildNgocSiAiResponseStoppedDiagnostic(
+                isYoutubeUrlInput = youtubeVideoAnalysisUri != null,
+                promptBlockReason = stoppedResponse.promptFeedback?.blockReason?.toString(),
+                finishReason = stoppedResponse.candidates.firstOrNull()?.finishReason?.name
+            )
+            persistQuotaCooldownIfNeeded(safeMessage, selectedModelName)
+            throw NgocSiAiRemoteException(safeMessage)
         } catch (error: NgocSiAiRemoteException) {
             throw error
         } catch (error: Exception) {
