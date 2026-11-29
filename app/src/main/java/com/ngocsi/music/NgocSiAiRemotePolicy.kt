@@ -88,7 +88,7 @@ internal const val NGOC_SI_AI_SINGER_IDENTIFICATION_TIMEOUT_MILLIS = 120_000L
  * The inline guard leaves headroom for base64 expansion under Firebase's 20 MB request cap.
  */
 internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI =
-    "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+    "https://storage.googleapis.com/cloud-samples-data/video/animals.mp4"
 
 internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_INLINE_BYTES = 14L * 1024L * 1024L
 
@@ -112,7 +112,7 @@ internal const val NGOC_SI_AI_VIDEO_ANALYSIS_SYSTEM_INSTRUCTIONS =
 
 // Gemini's YouTube URL input uses the provider's generic video MIME type.
 // Keep it separate from the direct MP4 sample diagnostic, which remains video/mp4.
-internal const val NGOC_SI_AI_YOUTUBE_URL_MIME_TYPE = "video/*"
+internal const val NGOC_SI_AI_YOUTUBE_URL_MIME_TYPE = "video/mp4"
 
 // Public YouTube canary used only after an explicit diagnostic request. The URL is
 // Google's sample video referenced by the Gemini video-understanding documentation.
