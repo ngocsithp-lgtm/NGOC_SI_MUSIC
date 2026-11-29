@@ -441,14 +441,14 @@ class NgocSiAiRemotePolicyTest {
         assertTrue(requestText.contains("URL YouTube mẫu công khai"))
         assertTrue(requestText.contains("Đã đọc được YouTube mẫu"))
         assertEquals(
-            NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
+            NGOC_SI_AI_REASONING_MODEL_NAME,
             selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
         )
         assertEquals(
-            ThinkingLevel.MINIMAL,
+            ThinkingLevel.MEDIUM,
             selectNgocSiAiGenerationThinkingLevel(
                 prompt,
-                modelName = NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
+                modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
                 forceMultimodalReasoning = true
             )
         )
