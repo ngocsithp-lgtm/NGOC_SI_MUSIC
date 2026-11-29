@@ -400,7 +400,7 @@ class NgocSiAiRemotePolicyTest {
 
     @Test
     fun youtubeUrlInputUsesGenericVideoMimeAndKeepsSampleMp4Separate() {
-        assertEquals("video/mp4", NGOC_SI_AI_YOUTUBE_URL_MIME_TYPE)
+        assertEquals("video/*", NGOC_SI_AI_YOUTUBE_URL_MIME_TYPE)
         assertTrue(NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI.endsWith(".mp4"))
         assertFalse(NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI.contains("youtube.com"))
     }

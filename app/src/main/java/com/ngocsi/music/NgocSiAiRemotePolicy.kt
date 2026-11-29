@@ -112,7 +112,7 @@ internal const val NGOC_SI_AI_VIDEO_ANALYSIS_SYSTEM_INSTRUCTIONS =
 
 // Gemini's YouTube URL input uses the provider's generic video MIME type.
 // Keep it separate from the direct MP4 sample diagnostic, which remains video/mp4.
-internal const val NGOC_SI_AI_YOUTUBE_URL_MIME_TYPE = "video/mp4"
+internal const val NGOC_SI_AI_YOUTUBE_URL_MIME_TYPE = "video/*"
 
 // Public YouTube canary used only after an explicit diagnostic request. The URL is
 // Google's sample video referenced by the Gemini video-understanding documentation.
