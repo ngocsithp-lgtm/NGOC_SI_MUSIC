@@ -273,9 +273,9 @@ internal class NgocSiAiRemoteClient(context: Context) {
                 text(buildNgocSiAiVideoCapabilityDiagnosticPrompt(newestUserMessage.content))
             }
             videoInputUri != null -> content("user") {
-                // The YouTube watch URL is resolved by Gemini as a video source. Keep the MIME
-                // type within Firebase AI Logic's documented video MIME types; the public sample
-                // still uses video/mp4 inline bytes through its separate branch.
+                // Gemini resolves the YouTube watch URL as the video source. Use the
+                // concrete supported video/mp4 MIME type; the public MP4 canary below
+                // remains a separate inline-bytes branch.
                 fileData(uri = videoInputUri, mimeType = NGOC_SI_AI_YOUTUBE_URL_MIME_TYPE)
                 text(
                     if (youtubeUrlCapabilityDiagnosticRequested) {

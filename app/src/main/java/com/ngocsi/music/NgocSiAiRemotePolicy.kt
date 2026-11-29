@@ -84,11 +84,12 @@ internal const val NGOC_SI_AI_VIDEO_ANALYSIS_TIMEOUT_MILLIS = 120_000L
 internal const val NGOC_SI_AI_SINGER_IDENTIFICATION_TIMEOUT_MILLIS = 120_000L
 
 /**
- * Official Firebase video-understanding sample used only for an explicit diagnostic.
- * The inline guard leaves headroom for base64 expansion under Firebase's 20 MB request cap.
+ * Small public CC0 MP4 canary used for the explicit inline-video diagnostic.
+ * The Firebase documentation sample is larger than this app's safe inline cap.
+ * The runtime guard still checks the actual response size before building the request.
  */
 internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI =
-    "https://storage.googleapis.com/cloud-samples-data/video/animals.mp4"
+    "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
 
 internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_INLINE_BYTES = 14L * 1024L * 1024L
 
@@ -110,9 +111,9 @@ internal const val NGOC_SI_AI_VIDEO_ANALYSIS_SYSTEM_INSTRUCTIONS =
         "Nếu nội dung video không được đọc thành công, nói thẳng chưa phân tích được video và nêu giới hạn cụ thể; không tạo ví dụ minh họa như thể đó là sự thật. " +
         "Trả lời tiếng Việt ngắn gọn nhưng có căn cứ, thể hiện mức độ chắc chắn, không tiết lộ chuỗi suy luận nội bộ. ";
 
-// Gemini's YouTube URL input uses the provider's generic video MIME type.
-// Keep it separate from the direct MP4 sample diagnostic, which remains video/mp4.
-internal const val NGOC_SI_AI_YOUTUBE_URL_MIME_TYPE = "video/*"
+// Use a concrete MIME type from Firebase AI Logic's supported video MIME list.
+// The wildcard video/* is not listed as a supported MIME type.
+internal const val NGOC_SI_AI_YOUTUBE_URL_MIME_TYPE = "video/mp4"
 
 // Public YouTube canary used only after an explicit diagnostic request. The URL is
 // Google's sample video referenced by the Gemini video-understanding documentation.
@@ -397,26 +398,22 @@ internal fun selectNgocSiAiModelName(
     prompt: String,
     offersAppCommandTool: Boolean = false,
     forceMultimodalReasoning: Boolean = false
-): String = if (
-    isNgocSiAiVideoCapabilityDiagnosticRequest(prompt) ||
-    isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest(prompt)
-) {
-    // Capability canaries deliberately use the same Flash-Lite model that already
-    // answers ordinary text chat. This separates video ingestion from the separate
-    // reasoning-model path; detailed production analysis retains Gemini Flash.
-    NGOC_SI_AI_FAST_CHAT_MODEL_NAME
-} else if (
+): String = when {
+    // Test YouTube URL ingestion on the full video-capable Flash model after the
+    // Flash-Lite canary returned a stopped response. Keep the small inline MP4
+    // canary on Flash-Lite so its payload test remains a lower-cost separate path.
+    isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest(prompt) ->
+        NGOC_SI_AI_REASONING_MODEL_NAME
+    isNgocSiAiVideoCapabilityDiagnosticRequest(prompt) ->
+        NGOC_SI_AI_FAST_CHAT_MODEL_NAME
     forceMultimodalReasoning &&
-    !isNgocSiAiQuickVideoOverviewRequest(prompt) &&
-    !isNgocSiAiQuickSingerIdentificationRequest(prompt)
-) {
-    NGOC_SI_AI_REASONING_MODEL_NAME
-} else if (forceMultimodalReasoning) {
-    // Broad overviews and focused singer-name checks use video-capable Flash-Lite.
-    // Detailed evidence, vocal technique, comparisons and deep analysis stay on Flash.
-    NGOC_SI_AI_FAST_CHAT_MODEL_NAME
-} else {
-    when (selectNgocSiAiThinkingLevel(prompt)) {
+        !isNgocSiAiQuickVideoOverviewRequest(prompt) &&
+        !isNgocSiAiQuickSingerIdentificationRequest(prompt) ->
+        NGOC_SI_AI_REASONING_MODEL_NAME
+    forceMultimodalReasoning ->
+        // Broad overviews and focused singer-name checks use video-capable Flash-Lite.
+        NGOC_SI_AI_FAST_CHAT_MODEL_NAME
+    else -> when (selectNgocSiAiThinkingLevel(prompt)) {
         ThinkingLevel.MEDIUM, ThinkingLevel.HIGH -> NGOC_SI_AI_REASONING_MODEL_NAME
         else -> NGOC_SI_AI_FAST_CHAT_MODEL_NAME
     }

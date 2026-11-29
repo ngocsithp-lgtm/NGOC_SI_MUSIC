@@ -399,8 +399,8 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun youtubeUrlInputUsesGenericVideoMimeAndKeepsSampleMp4Separate() {
-        assertEquals("video/*", NGOC_SI_AI_YOUTUBE_URL_MIME_TYPE)
+    fun youtubeUrlInputUsesSupportedVideoMimeAndKeepsSampleMp4Separate() {
+        assertEquals("video/mp4", NGOC_SI_AI_YOUTUBE_URL_MIME_TYPE)
         assertTrue(NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI.endsWith(".mp4"))
         assertFalse(NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI.contains("youtube.com"))
     }
@@ -408,7 +408,7 @@ class NgocSiAiRemotePolicyTest {
     @Test
     fun explicitVideoCapabilityDiagnosticUsesOnlyThePublicSampleUrl() {
         assertEquals(
-            "https://storage.googleapis.com/cloud-samples-data/video/animals.mp4",
+            "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
             NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI
         )
         assertTrue(isNgocSiAiVideoCapabilityDiagnosticRequest("AI, kiểm tra kết nối video mẫu."))
@@ -427,6 +427,10 @@ class NgocSiAiRemotePolicyTest {
         assertEquals(
             "https://www.youtube.com/watch?v=9hE5-98ZeCg",
             NGOC_SI_AI_YOUTUBE_DIAGNOSTIC_SAMPLE_URI
+        )
+        assertEquals(
+            NGOC_SI_AI_REASONING_MODEL_NAME,
+            selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
         )
         assertTrue(isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest(prompt))
         assertFalse(isNgocSiAiVideoCapabilityDiagnosticRequest(prompt))
@@ -514,7 +518,7 @@ class NgocSiAiRemotePolicyTest {
     @Test
     fun videoDiagnosticUsesACompactPublicMp4Sample() {
         assertEquals(
-            "https://storage.googleapis.com/cloud-samples-data/video/animals.mp4",
+            "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
             NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI
         )
         assertEquals(14L * 1024L * 1024L, NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_INLINE_BYTES)
@@ -1901,9 +1905,9 @@ class NgocSiAiRemotePolicyTest {
 
 
     @Test
-    fun officialFirebaseVideoCanaryUsesDocumentedPublicSample() {
+    fun shortCc0VideoCanaryUsesCompactPublicSample() {
         assertEquals(
-            "https://storage.googleapis.com/cloud-samples-data/video/animals.mp4",
+            "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
             NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI
         )
         assertEquals(14L * 1024L * 1024L, NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_INLINE_BYTES)
