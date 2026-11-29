@@ -521,11 +521,20 @@ internal class NgocSiAiRemoteClient(context: Context) {
                 }
                 answer = response.text?.trim()
             } else if (multimodalUserMessage != null) {
-                // Video requests use a single non-streaming response. This avoids treating
-                // a prematurely closed text stream as a successful partial video analysis,
-                // and does not issue an automatic second request if the SDK stops the response.
-                val response = model.generateContent(multimodalUserMessage)
-                answer = response.text?.trim()
+                // Firebase AI Logic supports streamed video responses. Collect the complete
+                // stream before marking analysis successful, while exposing genuine text
+                // chunks as they arrive so a slow YouTube ingestion is observable to the user.
+                // Never retry a stopped/partial video stream automatically: that could spend
+                // quota twice and turn an incomplete analysis into a false success.
+                val streamedVideoAnswer = StringBuilder()
+                model.generateContentStream(multimodalUserMessage).collect { chunk ->
+                    val textChunk = chunk.text.orEmpty()
+                    if (textChunk.isNotEmpty()) {
+                        streamedVideoAnswer.append(textChunk)
+                        onPartialResponse(streamedVideoAnswer.toString())
+                    }
+                }
+                answer = streamedVideoAnswer.toString().trim()
             } else {
                 // Stream ordinary text chat. Retry once only when a transient failure happens
                 // before any text is emitted; replaying a partially visible answer would duplicate it.
