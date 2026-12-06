@@ -629,6 +629,30 @@ internal fun ngocSiAiRemoteTimeoutMessage(
     }
 }
 
+/**
+ * Describes the last confirmed stream stage when the caller's bounded video deadline expires.
+ * A received chunk is not proof that the model has decoded the full video.
+ */
+internal fun buildNgocSiAiVideoStreamTimeoutDiagnostic(
+    elapsedMillis: Long,
+    chunkCount: Int,
+    receivedFirstChunk: Boolean,
+    receivedFirstText: Boolean
+): String {
+    val elapsedSeconds = elapsedMillis.coerceAtLeast(0L) / 1_000L
+    val stage = when {
+        receivedFirstText ->
+            "Gemini đã gửi văn bản đầu tiên nhưng chưa hoàn tất luồng phân tích."
+        receivedFirstChunk || chunkCount > 0 ->
+            "Đã nhận $chunkCount chunk phản hồi nhưng chưa nhận được văn bản; chưa thể xác nhận nội dung video đã được phân tích."
+        else ->
+            "Chưa nhận được chunk phản hồi đầu tiên; chưa thể xác nhận Gemini đã tiếp nhận hoặc đọc nội dung video."
+    }
+    return "Gemini chưa hoàn tất phân tích video sau $elapsedSeconds giây. " +
+        "Mã: VIDEO_ANALYSIS_TIMEOUT. Giai đoạn cuối: $stage " +
+        "Chưa đủ bằng chứng để kết luận lỗi quota hay mạng; video YouTube vẫn có thể tiếp tục phát."
+}
+
 internal const val NGOC_SI_AI_VIDEO_HISTORY_TURNS = 3
 internal const val NGOC_SI_AI_VIDEO_HISTORY_MESSAGE_MAX_CHARS = 420
 internal const val NGOC_SI_AI_VIDEO_USER_PROMPT_MAX_CHARS = 1_200
