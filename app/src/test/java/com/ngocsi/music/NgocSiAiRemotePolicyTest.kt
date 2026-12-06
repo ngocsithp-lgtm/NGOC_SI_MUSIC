@@ -1450,8 +1450,18 @@ class NgocSiAiRemotePolicyTest {
         assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(knowledgePrompt))
         assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(knowledgePrompt))
 
+        val contextualKnowledgePrompt = "Tại sao video YouTube này bị dừng?"
+        assertEquals(ThinkingLevel.LOW, selectNgocSiAiThinkingLevel(contextualKnowledgePrompt))
+        assertEquals(
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
+            selectNgocSiAiModelName(contextualKnowledgePrompt)
+        )
+        assertEquals(
+            ThinkingLevel.MEDIUM,
+            selectNgocSiAiGenerationThinkingLevel(contextualKnowledgePrompt)
+        )
+
         val mediumRequests = listOf(
-            "Tại sao video YouTube này bị dừng?",
             "Phân tích thêm phần đó",
             "So sánh cách hát của hai ca sĩ"
         )
