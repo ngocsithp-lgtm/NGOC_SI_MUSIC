@@ -3057,13 +3057,24 @@ private fun NgocSiAiPreviewScreen(
                             latestPartialReply = partial
                         }
                     }
-                } ?: throw NgocSiAiRemoteException(
-                    ngocSiAiRemoteTimeoutMessage(
-                        clean,
-                        forceMultimodalReasoning = forceMultimodalReasoning,
-                        hasEmittedPartialResponse = latestPartialReply.isNotBlank()
+                } ?: run {
+                    // This outer deadline can expire before the SDK stream collector reports
+                    // its own timeout (for example, during request setup or YouTube ingestion).
+                    // Keep the log content-free so diagnostics never expose prompts or URLs.
+                    android.util.Log.w(
+                        "NgocSiAiVideoStream",
+                        "stage=request_deadline_expired timeout_ms=$requestTimeoutMillis " +
+                            "multimodal=$forceMultimodalReasoning " +
+                            "partial_text_received=${latestPartialReply.isNotBlank()}"
                     )
-                )
+                    throw NgocSiAiRemoteException(
+                        ngocSiAiRemoteTimeoutMessage(
+                            clean,
+                            forceMultimodalReasoning = forceMultimodalReasoning,
+                            hasEmittedPartialResponse = latestPartialReply.isNotBlank()
+                        )
+                    )
+                }
                 conversation.add(NgocSiAiMessage(role = "assistant", content = reply.answer))
                 finishRemoteReply(reply.answer)
                 persistChatState()
