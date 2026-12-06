@@ -321,7 +321,7 @@ internal class NgocSiAiRemoteClient(context: Context) {
                     forceMultimodalReasoning = forceMultimodalReasoning
                 )
                 thinkingConfig = thinkingConfig {
-                    // Flash-Lite is MINIMAL-only; attached video analysis stays on Gemini Flash MEDIUM.
+                    // Flash-Lite uses MINIMAL, Gemini 3.8 Flash MEDIUM, and Gemini 4 Hydrogen HIGH.
                     thinkingLevel = selectNgocSiAiGenerationThinkingLevel(
                         newestUserMessage.content,
                         offersAppCommandTool,

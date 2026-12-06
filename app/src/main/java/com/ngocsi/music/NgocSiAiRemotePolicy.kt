@@ -521,18 +521,21 @@ internal fun isNgocSiAiMultimodalVideoAnalysisRequest(prompt: String): Boolean {
         "ai hat bai nay", "nguoi dang hat", "ca si trong video",
         "nhan dien bai hat", "nhan dien ca si", "ten nguoi hat"
     ).any(normalized::contains)
+    // A generic discussion about singers or vocal technique is not automatically
+    // a request to inspect the currently playing media. Require an explicit media
+    // reference so ordinary singer comparisons stay on the medium text route.
     val mediaContext = listOf(
-        "video", "youtube", "mv", "bai hat", "ca khuc", "ca si",
-        "giong hat", "ban thu", "loi bai hat",
-        "dang nghe", "dang phat", "bai nay", "video nay"
+        "video", "youtube", "mv", "bai hat", "ca khuc",
+        "ban thu", "loi bai hat", "dang nghe", "dang phat",
+        "bai nay", "video nay", "ca si trong video"
     ).any(normalized::contains)
     return analysisIntent && mediaContext
 }
 
 /**
- * A broad first-pass request can use multimodal Flash-Lite. Requests that ask for
- * audible evidence, vocal technique, comparisons, timestamps or deeper analysis
- * remain on Gemini Flash to preserve the stronger reasoning path.
+ * Classifies broad video overviews separately from detailed evidence requests.
+ * All attached-video requests are routed to Gemini 4 Hydrogen; this helper controls
+ * the compact first-pass prompt and output budget, not the model tier.
  */
 internal fun isNgocSiAiQuickVideoOverviewRequest(prompt: String): Boolean {
     if (!isNgocSiAiMultimodalVideoAnalysisRequest(prompt)) return false

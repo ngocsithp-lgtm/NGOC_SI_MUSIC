@@ -445,7 +445,7 @@ class NgocSiAiRemotePolicyTest {
             selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
         )
         assertEquals(
-            ThinkingLevel.MEDIUM,
+            ThinkingLevel.HIGH,
             selectNgocSiAiGenerationThinkingLevel(
                 prompt,
                 modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
@@ -855,7 +855,7 @@ class NgocSiAiRemotePolicyTest {
         phrases.forEach { phrase ->
             assertTrue("$phrase should be contextual", isNgocSiAiContextualFollowUp(phrase))
         }
-        assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(phrases.first()))
+        assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(phrases.first()))
         assertEquals(NGOC_SI_AI_FAST_CHAT_MODEL_NAME, selectNgocSiAiModelName(phrases[1]))
         assertEquals(NGOC_SI_AI_FAST_CHAT_MODEL_NAME, selectNgocSiAiModelName(phrases[2]))
     }
