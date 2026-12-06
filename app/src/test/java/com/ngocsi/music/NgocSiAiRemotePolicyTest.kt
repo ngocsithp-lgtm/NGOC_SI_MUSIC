@@ -323,11 +323,11 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun shortFollowUpsKeepGeminiFlashWhenTheyCarryCurrentVideoContext() {
+    fun shortFollowUpsUseStrongerFlashUnlessMultimodalVideoRoutingOverrides() {
         val prompt = "Tiếp tục"
 
         assertEquals(ThinkingLevel.LOW, selectNgocSiAiThinkingLevel(prompt))
-        assertEquals(NGOC_SI_AI_FAST_CHAT_MODEL_NAME, selectNgocSiAiModelName(prompt))
+        assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
         assertEquals(
             NGOC_SI_AI_REASONING_MODEL_NAME,
             selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
