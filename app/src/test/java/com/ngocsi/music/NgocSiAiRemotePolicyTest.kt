@@ -254,6 +254,7 @@ class NgocSiAiRemotePolicyTest {
                 NGOC_SI_AI_VIDEO_OVERVIEW_MAX_OUTPUT_TOKENS,
                 selectNgocSiAiMaxOutputTokens(prompt, forceMultimodalReasoning = true)
             )
+            assertEquals(4_096, NGOC_SI_AI_VIDEO_OVERVIEW_MAX_OUTPUT_TOKENS)
             assertEquals(
                 NGOC_SI_AI_VIDEO_ANALYSIS_TIMEOUT_MILLIS,
                 selectNgocSiAiRemoteTimeoutMillis(prompt, forceMultimodalReasoning = true)
