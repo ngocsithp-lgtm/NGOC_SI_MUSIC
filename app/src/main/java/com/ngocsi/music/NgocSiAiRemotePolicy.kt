@@ -384,9 +384,9 @@ internal fun shouldRetryNgocSiAiRemoteRequest(
     return transientMarkers.any(details::contains)
 }
 
-/** Model routing keeps quick LOW-intent requests on Flash-Lite and sends MEDIUM/deep work to Flash. */
+/** Flash-Lite handles quick chat and simple app actions; Gemini 4 Hydrogen handles reasoning and every video-evidence request. */
 internal const val NGOC_SI_AI_FAST_CHAT_MODEL_NAME = "gemini-3.5-flash-lite"
-internal const val NGOC_SI_AI_REASONING_MODEL_NAME = "gemini-3.8-flash"
+internal const val NGOC_SI_AI_REASONING_MODEL_NAME = "gemini-4-hydrogen"
 
 /**
  * Flash-Lite handles LOW-intent chat, knowledge questions, short follow-ups, and
@@ -447,20 +447,13 @@ internal fun selectNgocSiAiModelName(
     offersAppCommandTool: Boolean = false,
     forceMultimodalReasoning: Boolean = false
 ): String = when {
-    // Test YouTube URL ingestion on the full video-capable Flash model after the
-    // Flash-Lite canary returned a stopped response. Keep the small inline MP4
-    // canary on Flash-Lite so its payload test remains a lower-cost separate path.
+    // Use Gemini 4 Hydrogen for video canaries and all attached-video analysis.
+    // Keep Flash-Lite for lightweight text chat and simple app commands.
     isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest(prompt) ->
         NGOC_SI_AI_REASONING_MODEL_NAME
     isNgocSiAiVideoCapabilityDiagnosticRequest(prompt) ->
-        NGOC_SI_AI_FAST_CHAT_MODEL_NAME
-    forceMultimodalReasoning &&
-        !isNgocSiAiQuickVideoOverviewRequest(prompt) &&
-        !isNgocSiAiQuickSingerIdentificationRequest(prompt) ->
         NGOC_SI_AI_REASONING_MODEL_NAME
-    forceMultimodalReasoning ->
-        // Broad overviews and focused singer-name checks use video-capable Flash-Lite.
-        NGOC_SI_AI_FAST_CHAT_MODEL_NAME
+    forceMultimodalReasoning -> NGOC_SI_AI_REASONING_MODEL_NAME
     else -> when (selectNgocSiAiThinkingLevel(prompt)) {
         ThinkingLevel.MEDIUM, ThinkingLevel.HIGH -> NGOC_SI_AI_REASONING_MODEL_NAME
         else -> NGOC_SI_AI_FAST_CHAT_MODEL_NAME
@@ -468,7 +461,7 @@ internal fun selectNgocSiAiModelName(
 }
 
 /**
- * Flash-Lite accepts only MINIMAL thinking. Gemini Flash accepts LOW/MEDIUM/HIGH;
+ * Flash-Lite accepts only MINIMAL thinking. Gemini 4 Hydrogen handles LOW/MEDIUM/HIGH;
  * medium tasks use MEDIUM, while high-intent tasks default to MEDIUM unless the
  * prompt explicitly requests maximum reasoning effort.
  */

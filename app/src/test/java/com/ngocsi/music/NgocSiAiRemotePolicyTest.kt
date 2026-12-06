@@ -80,14 +80,14 @@ class NgocSiAiRemotePolicyTest {
 
         assertTrue(isNgocSiAiQuickSingerIdentificationRequest(singerPrompt))
         assertEquals(
-            NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
+            NGOC_SI_AI_REASONING_MODEL_NAME,
             selectNgocSiAiModelName(singerPrompt, forceMultimodalReasoning = true)
         )
         assertEquals(
-            ThinkingLevel.MINIMAL,
+            ThinkingLevel.MEDIUM,
             selectNgocSiAiGenerationThinkingLevel(
                 singerPrompt,
-                modelName = NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
+                modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
                 forceMultimodalReasoning = true
             )
         )
@@ -117,7 +117,7 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun detailedSingerAndVocalEvidenceRequestsKeepTheStrongerFlashPath() {
+    fun detailedSingerAndVocalEvidenceRequestsUseGemini4Hydrogen() {
         val prompts = listOf(
             "AI, phân tích kỹ chất giọng của người đang hát trong video này.",
             "AI, so sánh cách hát và chỉ ra dấu hiệu nghe được trong bản thu."
@@ -230,7 +230,7 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun broadCurrentYoutubeVideoOverviewUsesMultimodalFlashLiteForTheFirstPass() {
+    fun broadCurrentYoutubeVideoOverviewUsesGemini4HydrogenForTheFirstPass() {
         val prompts = listOf(
             "AI, phân tích video đang phát.",
             "AI, phân tích video ca nhạc đang phát."
@@ -239,14 +239,14 @@ class NgocSiAiRemotePolicyTest {
             assertTrue(isNgocSiAiMultimodalVideoAnalysisRequest(prompt))
             assertTrue(isNgocSiAiQuickVideoOverviewRequest(prompt))
             assertEquals(
-                NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
+                NGOC_SI_AI_REASONING_MODEL_NAME,
                 selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
             )
             assertEquals(
-                ThinkingLevel.MINIMAL,
+                ThinkingLevel.MEDIUM,
                 selectNgocSiAiGenerationThinkingLevel(
                     prompt,
-                    modelName = NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
+                    modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
                     forceMultimodalReasoning = true
                 )
             )
@@ -262,7 +262,7 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun detailedAndAudibleVideoRequestsStayOnGeminiFlash() {
+    fun detailedAndAudibleVideoRequestsStayOnGemini4Hydrogen() {
         val prompts = listOf(
             "AI, chỉ ra những dấu hiệu nghe được trong bản thu.",
             "AI, phân tích kỹ video đang phát.",
@@ -303,7 +303,7 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun audibleEvidenceAndUnverifiedAnalysisGetsGeminiFlashAndMultimodalBudget() {
+    fun audibleEvidenceAndUnverifiedAnalysisGetsGemini4HydrogenAndMultimodalBudget() {
         val prompt =
             "AI, chỉ ra những dấu hiệu nghe được trong bản thu và phân biệt điều gì chưa thể xác minh."
 
@@ -602,18 +602,18 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun videoConnectivityDiagnosticUsesLightweightModelThatAlreadyAnswersTextChat() {
+    fun videoConnectivityDiagnosticUsesGemini4HydrogenForMultimodalEvidence() {
         val prompt = "AI, kiểm tra kết nối video mẫu."
         assertTrue(isNgocSiAiVideoCapabilityDiagnosticRequest(prompt))
         assertEquals(
-            NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
+            NGOC_SI_AI_REASONING_MODEL_NAME,
             selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
         )
         assertEquals(
-            ThinkingLevel.MINIMAL,
+            ThinkingLevel.MEDIUM,
             selectNgocSiAiGenerationThinkingLevel(
                 prompt,
-                modelName = NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
+                modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
                 forceMultimodalReasoning = true
             )
         )
@@ -1344,7 +1344,7 @@ class NgocSiAiRemotePolicyTest {
 
     @Test
     fun substantiveKnowledgeQuestionsUseFlashWithoutIncreasingThinkingLatency() {
-        assertEquals("gemini-3.8-flash", NGOC_SI_AI_REASONING_MODEL_NAME)
+        assertEquals("gemini-4-hydrogen", NGOC_SI_AI_REASONING_MODEL_NAME)
         assertTrue(isNgocSiAiKnowledgeQuestion("Thủ đô Việt Nam là gì?"))
         assertEquals(
             NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
@@ -1410,8 +1410,8 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun mediumReasoningUsesGeminiFlashAndSingleActionsKeepFlashLite() {
-        assertEquals("gemini-3.8-flash", NGOC_SI_AI_REASONING_MODEL_NAME)
+    fun mediumReasoningUsesGemini4HydrogenAndSingleActionsKeepFlashLite() {
+        assertEquals("gemini-4-hydrogen", NGOC_SI_AI_REASONING_MODEL_NAME)
         val mediumPrompt = "Hãy phân tích kỹ nguyên nhân và lập kế hoạch khắc phục."
         assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(mediumPrompt))
         assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(mediumPrompt))
@@ -1430,7 +1430,7 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun lowIntentRequestsUseFlashLiteAndMediumOrDeepTasksUseGemini38() {
+    fun lowIntentRequestsUseFlashLiteAndMediumOrDeepTasksUseGemini4Hydrogen() {
         val lowIntentRequests = listOf(
             "Thủ đô Việt Nam là gì?",
             "Mở YouTube",
