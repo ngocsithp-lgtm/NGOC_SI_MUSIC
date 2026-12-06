@@ -460,6 +460,10 @@ internal fun selectNgocSiAiModelName(
         NGOC_SI_AI_REASONING_MODEL_NAME
     isNgocSiAiMultimodalVideoAnalysisRequest(prompt) -> NGOC_SI_AI_REASONING_MODEL_NAME
     forceMultimodalReasoning -> NGOC_SI_AI_REASONING_MODEL_NAME
+    // Substantive questions and short contextual follow-ups benefit from the stronger
+    // Gemini 3.8 Flash path; reserve Flash-Lite for greetings and simple one-step turns.
+    isNgocSiAiKnowledgeQuestion(prompt) || isNgocSiAiContextualFollowUp(prompt) ->
+        NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME
     else -> when (selectNgocSiAiThinkingLevel(prompt)) {
         ThinkingLevel.HIGH -> NGOC_SI_AI_REASONING_MODEL_NAME
         ThinkingLevel.MEDIUM -> NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME
