@@ -736,7 +736,7 @@ class NgocSiAiRemotePolicyTest {
         assertEquals(384, NGOC_SI_AI_SHORT_REPLY_MAX_OUTPUT_TOKENS)
         assertEquals(1_024, NGOC_SI_AI_COMPLEX_REPLY_MAX_OUTPUT_TOKENS)
         assertEquals(2_048, NGOC_SI_AI_DEEP_REPLY_MAX_OUTPUT_TOKENS)
-        assertEquals(2_048, NGOC_SI_AI_VIDEO_OVERVIEW_MAX_OUTPUT_TOKENS)
+        assertEquals(4_096, NGOC_SI_AI_VIDEO_OVERVIEW_MAX_OUTPUT_TOKENS)
         assertEquals(
             NGOC_SI_AI_SHORT_REPLY_MAX_OUTPUT_TOKENS,
             selectNgocSiAiMaxOutputTokens("Thời tiết có ảnh hưởng đến pin điện thoại không?")
