@@ -329,14 +329,14 @@ class NgocSiAiRemotePolicyTest {
         assertEquals(ThinkingLevel.LOW, selectNgocSiAiThinkingLevel(prompt))
         assertEquals(NGOC_SI_AI_FAST_CHAT_MODEL_NAME, selectNgocSiAiModelName(prompt))
         assertEquals(
-            NGOC_SI_AI_REASONING_MODEL_NAME,
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
             selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
         )
         assertEquals(
-            ThinkingLevel.HIGH,
+            ThinkingLevel.MEDIUM,
             selectNgocSiAiGenerationThinkingLevel(
                 prompt,
-                modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
+                modelName = NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
                 forceMultimodalReasoning = true
             )
         )
@@ -429,7 +429,7 @@ class NgocSiAiRemotePolicyTest {
             NGOC_SI_AI_YOUTUBE_DIAGNOSTIC_SAMPLE_URI
         )
         assertEquals(
-            NGOC_SI_AI_REASONING_MODEL_NAME,
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
             selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
         )
         assertTrue(isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest(prompt))
@@ -438,12 +438,12 @@ class NgocSiAiRemotePolicyTest {
             isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest("AI, phân tích video đang phát.")
         )
         val requestText = buildNgocSiAiYoutubeUrlCapabilityDiagnosticPrompt(prompt)
-        assertEquals(512, NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_OUTPUT_TOKENS)
+        assertEquals(1_024, NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_OUTPUT_TOKENS)
         assertTrue(requestText.contains("Trả lời tối đa hai câu ngắn"))
         assertTrue(requestText.contains("URL YouTube mẫu công khai"))
         assertTrue(requestText.contains("Đã đọc được YouTube mẫu"))
         assertEquals(
-            NGOC_SI_AI_REASONING_MODEL_NAME,
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
             selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
         )
         assertEquals(
@@ -608,7 +608,7 @@ class NgocSiAiRemotePolicyTest {
         val prompt = "AI, kiểm tra kết nối video mẫu."
         assertTrue(isNgocSiAiVideoCapabilityDiagnosticRequest(prompt))
         assertEquals(
-            NGOC_SI_AI_REASONING_MODEL_NAME,
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
             selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
         )
         assertEquals(
