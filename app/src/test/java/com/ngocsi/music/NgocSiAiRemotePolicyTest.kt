@@ -1443,8 +1443,14 @@ class NgocSiAiRemotePolicyTest {
                 selectNgocSiAiModelName(prompt, offersAppCommandTool = true)
             )
         }
+        // Knowledge questions select the stronger model without raising the
+        // prompt's requested thinking level; the generation config is MEDIUM.
+        val knowledgePrompt = "Thủ đô Việt Nam là gì?"
+        assertEquals(ThinkingLevel.LOW, selectNgocSiAiThinkingLevel(knowledgePrompt))
+        assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(knowledgePrompt))
+        assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(knowledgePrompt))
+
         val mediumRequests = listOf(
-            "Thủ đô Việt Nam là gì?",
             "Tại sao video YouTube này bị dừng?",
             "Phân tích thêm phần đó",
             "So sánh cách hát của hai ca sĩ"
