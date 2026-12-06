@@ -438,6 +438,8 @@ class NgocSiAiRemotePolicyTest {
             isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest("AI, phân tích video đang phát.")
         )
         val requestText = buildNgocSiAiYoutubeUrlCapabilityDiagnosticPrompt(prompt)
+        assertEquals(512, NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_OUTPUT_TOKENS)
+        assertTrue(requestText.contains("Trả lời tối đa hai câu ngắn"))
         assertTrue(requestText.contains("URL YouTube mẫu công khai"))
         assertTrue(requestText.contains("Đã đọc được YouTube mẫu"))
         assertEquals(

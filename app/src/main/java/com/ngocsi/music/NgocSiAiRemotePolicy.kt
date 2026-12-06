@@ -291,6 +291,7 @@ internal fun buildNgocSiAiYoutubeUrlCapabilityDiagnosticPrompt(userPrompt: Strin
     "Đây là phép thử kỹ thuật với URL YouTube mẫu công khai được Google dùng trong tài liệu. " +
         "Chỉ xác nhận đã đọc video nếu thực sự truy cập được nội dung. " +
         "Hãy mô tả một chi tiết hình ảnh hoặc diễn biến cụ thể; chỉ mô tả âm thanh nếu thực sự nghe được. " +
+        "Trả lời tối đa hai câu ngắn, không liệt kê dài dòng. " +
         "Không dựa vào URL, tiêu đề hay kiến thức có sẵn để đoán nội dung. " +
         "Bắt đầu bằng 'Đã đọc được YouTube mẫu' chỉ khi đã đọc được nội dung video. " +
         "Yêu cầu: " + userPrompt.take(160)
@@ -501,7 +502,7 @@ internal fun requiresMaximumNgocSiAiThinking(prompt: String): Boolean {
 }
 
 internal const val NGOC_SI_AI_SHORT_REPLY_MAX_OUTPUT_TOKENS = 384
-internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_OUTPUT_TOKENS = 128
+internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_OUTPUT_TOKENS = 512
 internal const val NGOC_SI_AI_VIDEO_OVERVIEW_MAX_OUTPUT_TOKENS = 2_048
 internal const val NGOC_SI_AI_KNOWLEDGE_REPLY_MAX_OUTPUT_TOKENS = 768
 internal const val NGOC_SI_AI_COMPLEX_REPLY_MAX_OUTPUT_TOKENS = 1_024
