@@ -1966,4 +1966,38 @@ class NgocSiAiRemotePolicyTest {
         assertTrue(generic.contains("chưa có metadata kết thúc cụ thể"))
         assertTrue(generic.contains("VIDEO_RESPONSE_STOPPED"))
     }
+
+    @Test
+    fun youtubeStreamTimeoutDiagnosticReportsLastConfirmedStageWithoutOverclaiming() {
+        val beforeFirstChunk = buildNgocSiAiVideoStreamTimeoutDiagnostic(
+            elapsedMillis = 120_000L,
+            chunkCount = 0,
+            receivedFirstChunk = false,
+            receivedFirstText = false
+        )
+        assertTrue(beforeFirstChunk.contains("Chưa nhận được chunk phản hồi đầu tiên"))
+        assertTrue(beforeFirstChunk.contains("VIDEO_ANALYSIS_TIMEOUT"))
+        assertTrue(beforeFirstChunk.contains("chưa thể xác nhận Gemini đã tiếp nhận"))
+
+        val chunksWithoutText = buildNgocSiAiVideoStreamTimeoutDiagnostic(
+            elapsedMillis = 120_000L,
+            chunkCount = 3,
+            receivedFirstChunk = true,
+            receivedFirstText = false
+        )
+        assertTrue(chunksWithoutText.contains("Đã nhận 3 chunk phản hồi"))
+        assertTrue(chunksWithoutText.contains("chưa nhận được văn bản"))
+        assertTrue(chunksWithoutText.contains("chưa thể xác nhận nội dung video đã được phân tích"))
+
+        val textStarted = buildNgocSiAiVideoStreamTimeoutDiagnostic(
+            elapsedMillis = 120_000L,
+            chunkCount = 4,
+            receivedFirstChunk = true,
+            receivedFirstText = true
+        )
+        assertTrue(textStarted.contains("đã gửi văn bản đầu tiên"))
+        assertTrue(textStarted.contains("chưa hoàn tất luồng phân tích"))
+        assertTrue(textStarted.contains("video YouTube vẫn có thể tiếp tục phát"))
+    }
+
 }
