@@ -859,8 +859,8 @@ class NgocSiAiRemotePolicyTest {
             assertTrue("$phrase should be contextual", isNgocSiAiContextualFollowUp(phrase))
         }
         assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(phrases.first()))
-        assertEquals(NGOC_SI_AI_FAST_CHAT_MODEL_NAME, selectNgocSiAiModelName(phrases[1]))
-        assertEquals(NGOC_SI_AI_FAST_CHAT_MODEL_NAME, selectNgocSiAiModelName(phrases[2]))
+        assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(phrases[1]))
+        assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(phrases[2]))
     }
 
     @Test
@@ -1346,14 +1346,14 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun substantiveKnowledgeQuestionsUseFlashWithoutIncreasingThinkingLatency() {
+    fun substantiveKnowledgeQuestionsUseStrongerFlashReasoning() {
         assertEquals("gemini-4-hydrogen", NGOC_SI_AI_REASONING_MODEL_NAME)
         assertTrue(isNgocSiAiKnowledgeQuestion("Thủ đô Việt Nam là gì?"))
         assertEquals(
-            NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
             selectNgocSiAiModelName("Thủ đô Việt Nam là gì?")
         )
-        assertEquals(ThinkingLevel.MINIMAL, selectNgocSiAiGenerationThinkingLevel("Thủ đô Việt Nam là gì?"))
+        assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel("Thủ đô Việt Nam là gì?"))
         assertEquals(NGOC_SI_AI_KNOWLEDGE_REPLY_MAX_OUTPUT_TOKENS, selectNgocSiAiMaxOutputTokens("Thủ đô Việt Nam là gì?"))
         assertFalse(isNgocSiAiKnowledgeQuestion("Xin chào"))
         assertEquals(
@@ -1373,7 +1373,7 @@ class NgocSiAiRemotePolicyTest {
         )
         questions.forEach { prompt ->
             assertTrue("$prompt should use the substantive-question route", isNgocSiAiKnowledgeQuestion(prompt))
-            assertEquals(NGOC_SI_AI_FAST_CHAT_MODEL_NAME, selectNgocSiAiModelName(prompt))
+            assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
             assertEquals(NGOC_SI_AI_KNOWLEDGE_REPLY_MAX_OUTPUT_TOKENS, selectNgocSiAiMaxOutputTokens(prompt))
         }
         assertFalse(isNgocSiAiKnowledgeQuestion("Xin chào"))
@@ -1382,7 +1382,7 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun shortNaturalContinuationsUseFlashLiteAndKeepTheContextAnswerBudget() {
+    fun shortNaturalContinuationsUseStrongerFlashAndKeepTheContextAnswerBudget() {
         val prompts = listOf(
             "Tiếp tục",
             "Làm tiếp đi",
@@ -1393,8 +1393,9 @@ class NgocSiAiRemotePolicyTest {
         )
         prompts.forEach { prompt ->
             assertTrue("$prompt should be treated as a contextual follow-up", isNgocSiAiContextualFollowUp(prompt))
-            assertEquals(NGOC_SI_AI_FAST_CHAT_MODEL_NAME, selectNgocSiAiModelName(prompt))
+            assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
             assertEquals(ThinkingLevel.LOW, selectNgocSiAiThinkingLevel(prompt))
+            assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(prompt))
             assertEquals(NGOC_SI_AI_KNOWLEDGE_REPLY_MAX_OUTPUT_TOKENS, selectNgocSiAiMaxOutputTokens(prompt))
         }
         assertFalse(isNgocSiAiContextualFollowUp("Xin chào AI"))
