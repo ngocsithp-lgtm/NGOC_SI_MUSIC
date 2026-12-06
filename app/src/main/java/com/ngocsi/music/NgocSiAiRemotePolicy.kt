@@ -451,8 +451,11 @@ internal fun selectNgocSiAiModelName(
 ): String = when {
     // Use Gemini 4 Hydrogen for video canaries and all attached-video analysis.
     // Keep Flash-Lite for lightweight text chat and simple app commands.
+    // URL-ingestion diagnostics need a compact visual confirmation, not deep reasoning.
+    // Use the medium-thinking multimodal model so internal reasoning does not consume
+    // the small response budget before the diagnostic can describe the video.
     isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest(prompt) ->
-        NGOC_SI_AI_REASONING_MODEL_NAME
+        NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME
     isNgocSiAiVideoCapabilityDiagnosticRequest(prompt) ->
         NGOC_SI_AI_REASONING_MODEL_NAME
     isNgocSiAiMultimodalVideoAnalysisRequest(prompt) -> NGOC_SI_AI_REASONING_MODEL_NAME
@@ -502,7 +505,7 @@ internal fun requiresMaximumNgocSiAiThinking(prompt: String): Boolean {
 }
 
 internal const val NGOC_SI_AI_SHORT_REPLY_MAX_OUTPUT_TOKENS = 384
-internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_OUTPUT_TOKENS = 512
+internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_OUTPUT_TOKENS = 1_024
 internal const val NGOC_SI_AI_VIDEO_OVERVIEW_MAX_OUTPUT_TOKENS = 2_048
 internal const val NGOC_SI_AI_KNOWLEDGE_REPLY_MAX_OUTPUT_TOKENS = 768
 internal const val NGOC_SI_AI_COMPLEX_REPLY_MAX_OUTPUT_TOKENS = 1_024
