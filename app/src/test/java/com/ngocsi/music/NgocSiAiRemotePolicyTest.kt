@@ -84,7 +84,7 @@ class NgocSiAiRemotePolicyTest {
             selectNgocSiAiModelName(singerPrompt, forceMultimodalReasoning = true)
         )
         assertEquals(
-            ThinkingLevel.MEDIUM,
+            ThinkingLevel.HIGH,
             selectNgocSiAiGenerationThinkingLevel(
                 singerPrompt,
                 modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
@@ -202,7 +202,7 @@ class NgocSiAiRemotePolicyTest {
     fun mediumReasoningUsesGeminiFlashWithSupportedMediumThinking() {
         val prompt = "Hãy phân tích kỹ, tìm nguyên nhân và lập kế hoạch nâng cấp AI từng bước."
         assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiThinkingLevel(prompt))
-        assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
+        assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
         assertEquals(
             ThinkingLevel.MEDIUM,
             selectNgocSiAiGenerationThinkingLevel(prompt)
@@ -219,7 +219,7 @@ class NgocSiAiRemotePolicyTest {
         assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiThinkingLevel(prompt))
         assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
         assertEquals(
-            ThinkingLevel.MEDIUM,
+            ThinkingLevel.HIGH,
             selectNgocSiAiGenerationThinkingLevel(prompt)
         )
         assertTrue(isNgocSiAiMultimodalVideoAnalysisRequest(prompt))
@@ -243,7 +243,7 @@ class NgocSiAiRemotePolicyTest {
                 selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
             )
             assertEquals(
-                ThinkingLevel.MEDIUM,
+                ThinkingLevel.HIGH,
                 selectNgocSiAiGenerationThinkingLevel(
                     prompt,
                     modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
@@ -276,7 +276,7 @@ class NgocSiAiRemotePolicyTest {
                 selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
             )
             assertEquals(
-                ThinkingLevel.MEDIUM,
+                ThinkingLevel.HIGH,
                 selectNgocSiAiGenerationThinkingLevel(
                     prompt,
                     modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
@@ -310,7 +310,7 @@ class NgocSiAiRemotePolicyTest {
         assertTrue(isNgocSiAiMultimodalVideoAnalysisRequest(prompt))
         assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiThinkingLevel(prompt))
         assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
-        assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(prompt))
+        assertEquals(ThinkingLevel.HIGH, selectNgocSiAiGenerationThinkingLevel(prompt))
         assertEquals(
             NGOC_SI_AI_COMPLEX_REPLY_MAX_OUTPUT_TOKENS,
             selectNgocSiAiMaxOutputTokens(prompt)
@@ -333,7 +333,7 @@ class NgocSiAiRemotePolicyTest {
             selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
         )
         assertEquals(
-            ThinkingLevel.MEDIUM,
+            ThinkingLevel.HIGH,
             selectNgocSiAiGenerationThinkingLevel(
                 prompt,
                 modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
@@ -610,7 +610,7 @@ class NgocSiAiRemotePolicyTest {
             selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
         )
         assertEquals(
-            ThinkingLevel.MEDIUM,
+            ThinkingLevel.HIGH,
             selectNgocSiAiGenerationThinkingLevel(
                 prompt,
                 modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
@@ -661,7 +661,7 @@ class NgocSiAiRemotePolicyTest {
         val prompt = "Hãy kiểm tra toàn diện mã nguồn, phân tích chuyên sâu và tìm nguyên nhân gốc."
         assertEquals(ThinkingLevel.HIGH, selectNgocSiAiThinkingLevel(prompt))
         assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
-        assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(prompt))
+        assertEquals(ThinkingLevel.HIGH, selectNgocSiAiGenerationThinkingLevel(prompt))
         assertFalse(requiresMaximumNgocSiAiThinking(prompt))
         assertEquals(60_000L, NGOC_SI_AI_DEEP_REMOTE_CONVERSATION_TIMEOUT_MILLIS)
         assertEquals(60_000L, selectNgocSiAiRemoteTimeoutMillis(prompt))
@@ -674,7 +674,7 @@ class NgocSiAiRemotePolicyTest {
         val prompt = "Hãy nâng cấp và hoàn thiện đến khi hoàn thành, kiểm tra toàn diện."
         assertEquals(ThinkingLevel.HIGH, selectNgocSiAiThinkingLevel(prompt))
         assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
-        assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(prompt))
+        assertEquals(ThinkingLevel.HIGH, selectNgocSiAiGenerationThinkingLevel(prompt))
         assertEquals(ThinkingLevel.LOW, selectNgocSiAiThinkingLevel("Nâng cấp AI"))
     }
 
@@ -723,7 +723,7 @@ class NgocSiAiRemotePolicyTest {
             "AI, tìm bài bolero trên YouTube rồi phát và hẹn giờ 30 phút.",
             "Mở Radio rồi phát đài VOV và hẹn giờ 20 phút."
         ).forEach { prompt ->
-            assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
+            assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
             assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(prompt))
         }
     }
@@ -826,7 +826,7 @@ class NgocSiAiRemotePolicyTest {
     fun detailedFollowUpPhraseGetsMediumReasoningAndGeminiFlashModel() {
         val phrase = "AI, phân tích kỹ hơn."
         assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiThinkingLevel(phrase))
-        assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(phrase))
+        assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(phrase))
         assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(phrase))
         assertTrue(isNgocSiAiContextualFollowUp(phrase))
         assertEquals(NGOC_SI_AI_COMPLEX_REPLY_MAX_OUTPUT_TOKENS, selectNgocSiAiMaxOutputTokens(phrase))
@@ -837,7 +837,7 @@ class NgocSiAiRemotePolicyTest {
         val prompt = "AI, so sánh cách hát của ca sĩ Tuấn Vũ với Chế Linh."
 
         assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiThinkingLevel(prompt))
-        assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
+        assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
         assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(prompt))
         assertEquals(
             NGOC_SI_AI_COMPLEX_REPLY_MAX_OUTPUT_TOKENS,
@@ -1403,17 +1403,17 @@ class NgocSiAiRemotePolicyTest {
         listOf("Phân tích thêm phần đó", "Giải thích chi tiết hơn").forEach { prompt ->
             assertTrue(isNgocSiAiContextualFollowUp(prompt))
             assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiThinkingLevel(prompt))
-            assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
+            assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
             assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(prompt))
             assertEquals(NGOC_SI_AI_COMPLEX_REPLY_MAX_OUTPUT_TOKENS, selectNgocSiAiMaxOutputTokens(prompt))
         }
     }
 
     @Test
-    fun mediumReasoningUsesGemini4HydrogenAndSingleActionsKeepFlashLite() {
-        assertEquals("gemini-4-hydrogen", NGOC_SI_AI_REASONING_MODEL_NAME)
+    fun mediumIntentUsesGemini38FlashAndSingleActionsKeepFlashLite() {
+        assertEquals("gemini-3.8-flash", NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME)
         val mediumPrompt = "Hãy phân tích kỹ nguyên nhân và lập kế hoạch khắc phục."
-        assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(mediumPrompt))
+        assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(mediumPrompt))
         assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(mediumPrompt))
         assertEquals(
             NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
@@ -1446,18 +1446,20 @@ class NgocSiAiRemotePolicyTest {
         }
         val mediumRequests = listOf(
             "Phân tích thêm phần đó",
-            "Phân tích video YouTube này",
             "So sánh cách hát của hai ca sĩ"
         )
         mediumRequests.forEach { prompt ->
             assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiThinkingLevel(prompt))
-            assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
+            assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
             assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(prompt))
         }
+        val videoPrompt = "Phân tích video YouTube này"
+        assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(videoPrompt))
+        assertEquals(ThinkingLevel.HIGH, selectNgocSiAiGenerationThinkingLevel(videoPrompt))
         val deepPrompt = "Hãy kiểm tra toàn diện mã nguồn, phân tích chuyên sâu và tìm nguyên nhân gốc."
         assertEquals(ThinkingLevel.HIGH, selectNgocSiAiThinkingLevel(deepPrompt))
         assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(deepPrompt))
-        assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(deepPrompt))
+        assertEquals(ThinkingLevel.HIGH, selectNgocSiAiGenerationThinkingLevel(deepPrompt))
     }
 
     @Test

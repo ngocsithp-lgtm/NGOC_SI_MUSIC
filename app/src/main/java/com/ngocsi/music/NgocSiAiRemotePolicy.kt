@@ -384,14 +384,15 @@ internal fun shouldRetryNgocSiAiRemoteRequest(
     return transientMarkers.any(details::contains)
 }
 
-/** Flash-Lite handles quick chat and simple app actions; Gemini 4 Hydrogen handles reasoning and every video-evidence request. */
+/** Route lightweight chat to Flash-Lite, medium reasoning to Gemini 3.8 Flash, and video/deep reasoning to Gemini 4 Hydrogen. */
 internal const val NGOC_SI_AI_FAST_CHAT_MODEL_NAME = "gemini-3.5-flash-lite"
+internal const val NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME = "gemini-3.8-flash"
 internal const val NGOC_SI_AI_REASONING_MODEL_NAME = "gemini-4-hydrogen"
 
 /**
  * Flash-Lite handles LOW-intent chat, knowledge questions, short follow-ups, and
- * single app actions. MEDIUM/HIGH reasoning tasks use Gemini Flash.
- * This selects a primary model by intent; it is not a quota/error fallback.
+ * single app actions. Gemini 3.8 Flash handles MEDIUM reasoning; Gemini 4 Hydrogen
+ * handles video evidence and HIGH reasoning. This is intent routing, not fallback.
  */
 
 internal fun isNgocSiAiKnowledgeQuestion(prompt: String): Boolean {
@@ -453,18 +454,20 @@ internal fun selectNgocSiAiModelName(
         NGOC_SI_AI_REASONING_MODEL_NAME
     isNgocSiAiVideoCapabilityDiagnosticRequest(prompt) ->
         NGOC_SI_AI_REASONING_MODEL_NAME
+    isNgocSiAiMultimodalVideoAnalysisRequest(prompt) -> NGOC_SI_AI_REASONING_MODEL_NAME
     forceMultimodalReasoning -> NGOC_SI_AI_REASONING_MODEL_NAME
     else -> when (selectNgocSiAiThinkingLevel(prompt)) {
-        ThinkingLevel.MEDIUM, ThinkingLevel.HIGH -> NGOC_SI_AI_REASONING_MODEL_NAME
+        ThinkingLevel.HIGH -> NGOC_SI_AI_REASONING_MODEL_NAME
+        ThinkingLevel.MEDIUM -> NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME
         else -> NGOC_SI_AI_FAST_CHAT_MODEL_NAME
     }
 }
 
 /**
- * Flash-Lite accepts only MINIMAL thinking. Gemini 4 Hydrogen handles LOW/MEDIUM/HIGH;
- * medium tasks use MEDIUM, while high-intent tasks default to MEDIUM unless the
- * prompt explicitly requests maximum reasoning effort.
+ * Use only model-supported thinking levels: Flash-Lite MINIMAL, Gemini 3.8 Flash MEDIUM,
+ * and Gemini 4 Hydrogen HIGH (its supported default level).
  */
+@Suppress("UNUSED_PARAMETER")
 internal fun selectNgocSiAiGenerationThinkingLevel(
     prompt: String,
     offersAppCommandTool: Boolean = false,
@@ -472,14 +475,10 @@ internal fun selectNgocSiAiGenerationThinkingLevel(
     forceMultimodalReasoning: Boolean = false
 ): ThinkingLevel {
     val requestedLevel = selectNgocSiAiThinkingLevel(prompt)
-    return when {
-        modelName == NGOC_SI_AI_FAST_CHAT_MODEL_NAME -> ThinkingLevel.MINIMAL
-        modelName == NGOC_SI_AI_REASONING_MODEL_NAME &&
-            forceMultimodalReasoning &&
-            requestedLevel != ThinkingLevel.HIGH -> ThinkingLevel.MEDIUM
-        modelName == NGOC_SI_AI_REASONING_MODEL_NAME &&
-            requestedLevel == ThinkingLevel.HIGH &&
-            !requiresMaximumNgocSiAiThinking(prompt) -> ThinkingLevel.MEDIUM
+    return when (modelName) {
+        NGOC_SI_AI_FAST_CHAT_MODEL_NAME -> ThinkingLevel.MINIMAL
+        NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME -> ThinkingLevel.MEDIUM
+        NGOC_SI_AI_REASONING_MODEL_NAME -> ThinkingLevel.HIGH
         else -> requestedLevel
     }
 }
