@@ -1445,7 +1445,6 @@ class NgocSiAiRemotePolicyTest {
         }
         val mediumRequests = listOf(
             "Thủ đô Việt Nam là gì?",
-            "Tiếp tục",
             "Tại sao video YouTube này bị dừng?",
             "Phân tích thêm phần đó",
             "So sánh cách hát của hai ca sĩ"
@@ -1455,6 +1454,9 @@ class NgocSiAiRemotePolicyTest {
             assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName(prompt))
             assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel(prompt))
         }
+        assertEquals(ThinkingLevel.LOW, selectNgocSiAiThinkingLevel("Tiếp tục"))
+        assertEquals(NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME, selectNgocSiAiModelName("Tiếp tục"))
+        assertEquals(ThinkingLevel.MEDIUM, selectNgocSiAiGenerationThinkingLevel("Tiếp tục"))
         val videoPrompt = "Phân tích video YouTube này"
         assertEquals(NGOC_SI_AI_REASONING_MODEL_NAME, selectNgocSiAiModelName(videoPrompt))
         assertEquals(ThinkingLevel.HIGH, selectNgocSiAiGenerationThinkingLevel(videoPrompt))
