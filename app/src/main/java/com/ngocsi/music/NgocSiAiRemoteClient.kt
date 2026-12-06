@@ -1,6 +1,7 @@
 package com.ngocsi.music
 
 import android.content.Context
+import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.ai.FirebaseAI
@@ -32,6 +33,8 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import java.util.Locale
+
+internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG = "NgocSiAiVideoDiag"
 
 internal data class NgocSiAiMessage(
     val role: String,
@@ -526,13 +529,52 @@ internal class NgocSiAiRemoteClient(context: Context) {
                 // chunks as they arrive so a slow YouTube ingestion is observable to the user.
                 // Never retry a stopped/partial video stream automatically: that could spend
                 // quota twice and turn an incomplete analysis into a false success.
+                val videoStreamStartedAt = android.os.SystemClock.elapsedRealtime()
+                var videoChunkCount = 0
+                var firstVideoChunkLogged = false
+                var firstVideoTextLogged = false
+                Log.i(
+                    NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG,
+                    "stage=stream_collect_started model=$selectedModelName input=youtube_url"
+                )
                 val streamedVideoAnswer = StringBuilder()
-                model.generateContentStream(multimodalUserMessage).collect { chunk ->
-                    val textChunk = chunk.text.orEmpty()
-                    if (textChunk.isNotEmpty()) {
-                        streamedVideoAnswer.append(textChunk)
-                        onPartialResponse(streamedVideoAnswer.toString())
+                try {
+                    model.generateContentStream(multimodalUserMessage).collect { chunk ->
+                        videoChunkCount++
+                        val elapsed = android.os.SystemClock.elapsedRealtime() - videoStreamStartedAt
+                        if (!firstVideoChunkLogged) {
+                            firstVideoChunkLogged = true
+                            Log.i(NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG, "stage=first_chunk elapsed_ms=$elapsed")
+                        }
+                        val textChunk = chunk.text.orEmpty()
+                        if (textChunk.isNotEmpty()) {
+                            if (!firstVideoTextLogged) {
+                                firstVideoTextLogged = true
+                                Log.i(NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG, "stage=first_text elapsed_ms=$elapsed")
+                            }
+                            streamedVideoAnswer.append(textChunk)
+                            onPartialResponse(streamedVideoAnswer.toString())
+                        }
                     }
+                    val elapsed = android.os.SystemClock.elapsedRealtime() - videoStreamStartedAt
+                    Log.i(
+                        NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG,
+                        "stage=stream_completed elapsed_ms=$elapsed chunks=$videoChunkCount text_received=$firstVideoTextLogged"
+                    )
+                } catch (cancelled: CancellationException) {
+                    val elapsed = android.os.SystemClock.elapsedRealtime() - videoStreamStartedAt
+                    Log.w(
+                        NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG,
+                        "stage=stream_cancelled elapsed_ms=$elapsed chunks=$videoChunkCount first_chunk=$firstVideoChunkLogged first_text=$firstVideoTextLogged"
+                    )
+                    throw cancelled
+                } catch (streamError: Exception) {
+                    val elapsed = android.os.SystemClock.elapsedRealtime() - videoStreamStartedAt
+                    Log.e(
+                        NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG,
+                        "stage=stream_failed elapsed_ms=$elapsed chunks=$videoChunkCount first_chunk=$firstVideoChunkLogged first_text=$firstVideoTextLogged exception=" + streamError.javaClass.simpleName
+                    )
+                    throw streamError
                 }
                 answer = streamedVideoAnswer.toString().trim()
             } else {
