@@ -1,4 +1,5 @@
 name: NGOC SI AI Logic Checks (No APK)
+# CI refresh 2026-12-06: comment-only trigger; build configuration is unchanged.
 
 on:
   push:

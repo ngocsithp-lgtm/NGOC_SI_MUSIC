@@ -1,4 +1,5 @@
 name: NGOC SI AI Firebase Preview APK (Debug Only)
+# CI refresh 2026-12-06: comment-only trigger; build configuration is unchanged.
 
 on:
   # Build the isolated debug Preview on ngocsiAI too; lint and unit tests must pass before APK packaging.

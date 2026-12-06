@@ -1,4 +1,5 @@
 name: NGOC SI AI Android Integration CI
+# CI refresh 2026-12-06: comment-only trigger; build configuration is unchanged.
 
 # Keep the current verification run alive; repeated phone-side edits should queue a new run
 # instead of cancelling Gradle lint/tests midway through execution.
