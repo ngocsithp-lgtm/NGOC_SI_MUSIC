@@ -1434,21 +1434,19 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun lowIntentRequestsUseFlashLiteAndMediumOrDeepTasksUseGemini38AndGemini4() {
-        val lowIntentRequests = listOf(
-            "Thủ đô Việt Nam là gì?",
-            "Mở YouTube",
-            "Tiếp tục",
-            "Tại sao video YouTube này bị dừng?"
-        )
+    fun lowIntentRequestsUseFlashLiteAndSubstantiveTurnsUseGemini38OrGemini4() {
+        val lowIntentRequests = listOf("Mở YouTube")
         lowIntentRequests.forEach { prompt ->
             assertEquals(
                 "$prompt should stay on the fast Flash-Lite model",
                 NGOC_SI_AI_FAST_CHAT_MODEL_NAME,
-                selectNgocSiAiModelName(prompt, offersAppCommandTool = prompt == "Mở YouTube")
+                selectNgocSiAiModelName(prompt, offersAppCommandTool = true)
             )
         }
         val mediumRequests = listOf(
+            "Thủ đô Việt Nam là gì?",
+            "Tiếp tục",
+            "Tại sao video YouTube này bị dừng?",
             "Phân tích thêm phần đó",
             "So sánh cách hát của hai ca sĩ"
         )
@@ -1467,13 +1465,17 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun greetingsKeepMinimalThinkingAndKnowledgeQuestionsUseFlashLowThinking() {
+    fun greetingsUseMinimalThinkingAndKnowledgeQuestionsUseMediumThinking() {
         assertEquals(
             ThinkingLevel.MINIMAL,
             selectNgocSiAiGenerationThinkingLevel("Xin chào")
         )
         assertEquals(
-            ThinkingLevel.MINIMAL,
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
+            selectNgocSiAiModelName("Thủ đô Việt Nam là gì?")
+        )
+        assertEquals(
+            ThinkingLevel.MEDIUM,
             selectNgocSiAiGenerationThinkingLevel("Thủ đô Việt Nam là gì?")
         )
     }
