@@ -23,6 +23,7 @@ import com.google.firebase.appcheck.FirebaseAppCheck
 import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
 import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -560,6 +561,22 @@ internal class NgocSiAiRemoteClient(context: Context) {
                     Log.i(
                         NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG,
                         "stage=stream_completed elapsed_ms=$elapsed chunks=$videoChunkCount text_received=$firstVideoTextLogged"
+                    )
+                } catch (timeout: TimeoutCancellationException) {
+                    val elapsed = android.os.SystemClock.elapsedRealtime() - videoStreamStartedAt
+                    Log.w(
+                        NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG,
+                        "stage=stream_timeout elapsed_ms=$elapsed chunks=$videoChunkCount first_chunk=$firstVideoChunkLogged first_text=$firstVideoTextLogged"
+                    )
+                    // Convert only this bounded request timeout into a safe diagnostic.
+                    // User/navigation cancellation remains a CancellationException below.
+                    throw NgocSiAiRemoteException(
+                        buildNgocSiAiVideoStreamTimeoutDiagnostic(
+                            elapsedMillis = elapsed,
+                            chunkCount = videoChunkCount,
+                            receivedFirstChunk = firstVideoChunkLogged,
+                            receivedFirstText = firstVideoTextLogged
+                        )
                     )
                 } catch (cancelled: CancellationException) {
                     val elapsed = android.os.SystemClock.elapsedRealtime() - videoStreamStartedAt
