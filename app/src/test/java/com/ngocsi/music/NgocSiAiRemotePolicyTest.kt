@@ -1430,7 +1430,7 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
-    fun lowIntentRequestsUseFlashLiteAndMediumOrDeepTasksUseGemini4Hydrogen() {
+    fun lowIntentRequestsUseFlashLiteAndMediumOrDeepTasksUseGemini38AndGemini4() {
         val lowIntentRequests = listOf(
             "Thủ đô Việt Nam là gì?",
             "Mở YouTube",
@@ -1493,14 +1493,14 @@ class NgocSiAiRemotePolicyTest {
             selectNgocSiAiGenerationThinkingLevel("Mở YouTube", offersAppCommandTool = true)
         )
         assertEquals(
-            ThinkingLevel.MEDIUM,
+            ThinkingLevel.HIGH,
             selectNgocSiAiGenerationThinkingLevel(
                 "Hãy phân tích kỹ nguyên nhân và lập kế hoạch khắc phục.",
                 modelName = NGOC_SI_AI_REASONING_MODEL_NAME
             )
         )
         assertEquals(
-            ThinkingLevel.LOW,
+            ThinkingLevel.HIGH,
             selectNgocSiAiGenerationThinkingLevel(
                 "Mở YouTube",
                 offersAppCommandTool = true,
