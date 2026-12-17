@@ -78,7 +78,10 @@ class NgocSiAiPlaybackQuestionRulesTest {
             "AI, tên của bài đang phát là gì?",
             "AI, tên của bài đang nghe là gì?",
             "AI, cho tôi biết tên bài đang phát.",
-            "AI, cho tôi biết tên bài đang nghe."
+            "AI, cho tôi biết tên bài đang nghe.",
+            "AI, bài đang chạy tên gì?",
+            "AI, tên bản nhạc đang mở là gì?",
+            "AI, cho tôi biết bài đang phát tên gì."
         ).forEach { question ->
             assertTrue(
                 "Expected current-track metadata route for: $question",
