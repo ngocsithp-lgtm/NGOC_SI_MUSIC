@@ -55,7 +55,7 @@ internal object NgocSiAiPlaybackQuestionRules {
 
         val hasTrackReference = listOf(
             "bai hat", "bai nhac", "ten bai", "bai nay", "bai gi",
-            "video", "ban nhac", "ca khuc"
+            "video", "ban nhac", "ca khuc", "bai dang", "ban nhac dang"
         ).any(question::contains)
         val asksForIdentity = listOf(
             "la gi", "ten gi", "ten bai", "ten bai hat", "ten bai nhac",
@@ -65,7 +65,8 @@ internal object NgocSiAiPlaybackQuestionRules {
         ).any(question::contains)
         val refersToCurrentPlayback = listOf(
             "dang nghe", "dang phat", "hien tai", "luc nay",
-            "bai nay", "ca khuc nay", "ban nhac nay", "video nay"
+            "bai nay", "ca khuc nay", "ban nhac nay", "video nay",
+            "dang mo", "dang chay", "bai dang"
         ).any(question::contains)
 
         return hasTrackReference && asksForIdentity && refersToCurrentPlayback
