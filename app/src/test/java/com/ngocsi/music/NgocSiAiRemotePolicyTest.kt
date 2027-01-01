@@ -84,7 +84,7 @@ class NgocSiAiRemotePolicyTest {
             selectNgocSiAiModelName(singerPrompt, forceMultimodalReasoning = true)
         )
         assertEquals(
-            ThinkingLevel.LOW,
+            ThinkingLevel.MEDIUM,
             selectNgocSiAiGenerationThinkingLevel(
                 singerPrompt,
                 modelName = NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
@@ -104,7 +104,7 @@ class NgocSiAiRemotePolicyTest {
             selectNgocSiAiModelName(screenshotPrompt, forceMultimodalReasoning = true)
         )
         assertEquals(
-            ThinkingLevel.LOW,
+            ThinkingLevel.MEDIUM,
             selectNgocSiAiGenerationThinkingLevel(
                 screenshotPrompt,
                 modelName = NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
