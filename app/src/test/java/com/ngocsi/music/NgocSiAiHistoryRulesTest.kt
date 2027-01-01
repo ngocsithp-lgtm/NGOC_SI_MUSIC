@@ -132,6 +132,23 @@ class NgocSiAiHistoryRulesTest {
     }
 
     @Test
+    fun compactsOlderContextWithoutLosingTheOpeningTopicOrFinalConclusion() {
+        val longAnswer = buildString {
+            append("CHỦ ĐỀ MỞ ĐẦU: nội dung cần nhớ. ")
+            repeat(80) { append("Phần giải thích ở giữa. ") }
+            append("KẾT LUẬN CUỐI: hãy giữ chi tiết này cho câu hỏi tiếp theo.")
+        }
+
+        val compact = compactNgocSiAiHistoricalContext(longAnswer)
+
+        assertEquals(NGOC_SI_AI_MAX_CONTEXT_MESSAGE_CHARS, compact.length)
+        assertTrue(compact.startsWith("CHỦ ĐỀ MỞ ĐẦU:"))
+        assertTrue(compact.contains("phần giữa đã được lược bớt"))
+        assertTrue(compact.endsWith("KẾT LUẬN CUỐI: hãy giữ chi tiết này cho câu hỏi tiếp theo."))
+        assertEquals("Câu trả lời ngắn", compactNgocSiAiHistoricalContext("  Câu trả lời ngắn  "))
+    }
+
+    @Test
     fun retainsRecentCompleteTurnsWithinMessageAndCharacterBudgets() {
         val messages = buildList {
             repeat(9) { index ->
