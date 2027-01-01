@@ -5,6 +5,24 @@ internal const val NGOC_SI_AI_MAX_MESSAGE_CHARS = 2_000
 internal const val NGOC_SI_AI_MAX_TOTAL_CHARS = 3_200
 internal const val NGOC_SI_AI_MAX_CONTEXT_MESSAGE_CHARS = 700
 
+/**
+ * Keeps both the opening context and ending/conclusion of an older turn.
+ * A simple take(700) can discard the conclusion a short follow-up refers to.
+ */
+internal fun compactNgocSiAiHistoricalContext(
+    content: String,
+    maxChars: Int = NGOC_SI_AI_MAX_CONTEXT_MESSAGE_CHARS
+): String {
+    val trimmed = content.trim()
+    if (trimmed.length <= maxChars) return trimmed
+    val marker = "\n[…phần giữa đã được lược bớt…]\n"
+    if (maxChars <= marker.length) return trimmed.take(maxChars)
+    val retained = maxChars - marker.length
+    val prefix = (retained + 1) / 2
+    val suffix = retained - prefix
+    return trimmed.take(prefix) + marker + trimmed.takeLast(suffix)
+}
+
 
 /**
  * Rule-based offline answers are safe to add to conversation context only when
@@ -117,13 +135,14 @@ internal fun normalizeNgocSiAiHistory(
         if (index == selected.lastIndex && content.length > NGOC_SI_AI_MAX_MESSAGE_CHARS) {
             throw IllegalArgumentException("Mỗi tin nhắn phải có tối đa 2.000 ký tự.")
         }
-        // Earlier assistant answers can be longer than the server's input limit.
-        // Clip historical context, never the newest user message. Long-term preferences are supplied separately from on-device memory.
+        // Keep the newest request intact. Older turns retain both opening context
+        // and ending/conclusion within the same bounded context budget.
         message.copy(
-            content = content.take(
-                if (index == selected.lastIndex) NGOC_SI_AI_MAX_MESSAGE_CHARS
-                else NGOC_SI_AI_MAX_CONTEXT_MESSAGE_CHARS
-            )
+            content = if (index == selected.lastIndex) {
+                content.take(NGOC_SI_AI_MAX_MESSAGE_CHARS)
+            } else {
+                compactNgocSiAiHistoricalContext(content)
+            }
         )
     }
 
