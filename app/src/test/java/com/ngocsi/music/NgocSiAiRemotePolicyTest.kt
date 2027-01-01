@@ -80,20 +80,40 @@ class NgocSiAiRemotePolicyTest {
 
         assertTrue(isNgocSiAiQuickSingerIdentificationRequest(singerPrompt))
         assertEquals(
-            NGOC_SI_AI_REASONING_MODEL_NAME,
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
             selectNgocSiAiModelName(singerPrompt, forceMultimodalReasoning = true)
         )
         assertEquals(
-            ThinkingLevel.HIGH,
+            ThinkingLevel.LOW,
             selectNgocSiAiGenerationThinkingLevel(
                 singerPrompt,
-                modelName = NGOC_SI_AI_REASONING_MODEL_NAME,
+                modelName = NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
                 forceMultimodalReasoning = true
             )
         )
         assertEquals(
-            NGOC_SI_AI_SHORT_REPLY_MAX_OUTPUT_TOKENS,
+            NGOC_SI_AI_SINGER_IDENTIFICATION_MAX_OUTPUT_TOKENS,
             selectNgocSiAiMaxOutputTokens(singerPrompt, forceMultimodalReasoning = true)
+        )
+
+        // Match the exact short wording shown in the user's YouTube chat screenshot.
+        val screenshotPrompt = "cho tôi biết ai đang hát"
+        assertTrue(isNgocSiAiQuickSingerIdentificationRequest(screenshotPrompt))
+        assertEquals(
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
+            selectNgocSiAiModelName(screenshotPrompt, forceMultimodalReasoning = true)
+        )
+        assertEquals(
+            ThinkingLevel.LOW,
+            selectNgocSiAiGenerationThinkingLevel(
+                screenshotPrompt,
+                modelName = NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
+                forceMultimodalReasoning = true
+            )
+        )
+        assertEquals(
+            1_024,
+            selectNgocSiAiMaxOutputTokens(screenshotPrompt, forceMultimodalReasoning = true)
         )
         assertEquals(120_000L, NGOC_SI_AI_SINGER_IDENTIFICATION_TIMEOUT_MILLIS)
         assertEquals(
