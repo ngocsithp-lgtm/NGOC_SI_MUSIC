@@ -82,6 +82,8 @@ internal const val NGOC_SI_AI_COMPLEX_REMOTE_CONVERSATION_TIMEOUT_MILLIS = 40_00
 internal const val NGOC_SI_AI_DEEP_REMOTE_CONVERSATION_TIMEOUT_MILLIS = 60_000L
 internal const val NGOC_SI_AI_VIDEO_ANALYSIS_TIMEOUT_MILLIS = 120_000L
 internal const val NGOC_SI_AI_SINGER_IDENTIFICATION_TIMEOUT_MILLIS = 120_000L
+// Give request setup time to finish so the stream's own timeout can report its final stage.
+internal const val NGOC_SI_AI_VIDEO_STREAM_TIMEOUT_GRACE_MILLIS = 30_000L
 
 /**
  * Small public CC0 MP4 canary used for the explicit inline-video diagnostic.
@@ -617,6 +619,22 @@ internal fun selectNgocSiAiRemoteTimeoutMillis(
             maxOf(normalBudget, NGOC_SI_AI_VIDEO_ANALYSIS_TIMEOUT_MILLIS)
         else -> normalBudget
     }
+}
+
+/** Outer UI deadline must outlive the stream deadline, otherwise it cancels the stream first. */
+internal fun selectNgocSiAiOuterRemoteTimeoutMillis(
+    prompt: String,
+    forceMultimodalReasoning: Boolean = false
+): Long {
+    val streamBudget = selectNgocSiAiRemoteTimeoutMillis(
+        prompt,
+        forceMultimodalReasoning = forceMultimodalReasoning
+    )
+    return if (
+        forceMultimodalReasoning ||
+        isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest(prompt) ||
+        isNgocSiAiMultimodalVideoAnalysisRequest(prompt)
+    ) streamBudget + NGOC_SI_AI_VIDEO_STREAM_TIMEOUT_GRACE_MILLIS else streamBudget
 }
 
 internal fun ngocSiAiRemoteTimeoutMessage(
