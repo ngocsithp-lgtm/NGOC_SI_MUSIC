@@ -385,7 +385,7 @@ internal fun shouldRetryNgocSiAiRemoteRequest(
     return transientMarkers.any(details::contains)
 }
 
-/** Route lightweight chat to Flash-Lite, medium reasoning to Gemini 3.8 Flash, and video/deep reasoning to Gemini 4 Hydrogen. */
+/** Route lightweight chat to Flash-Lite, focused singer ID to low-thinking Gemini 3.8 Flash, and detailed video reasoning to Gemini 4 Hydrogen. */
 internal const val NGOC_SI_AI_FAST_CHAT_MODEL_NAME = "gemini-3.5-flash-lite"
 internal const val NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME = "gemini-3.8-flash"
 internal const val NGOC_SI_AI_REASONING_MODEL_NAME = "gemini-4-hydrogen"
@@ -458,6 +458,10 @@ internal fun selectNgocSiAiModelName(
         NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME
     isNgocSiAiVideoCapabilityDiagnosticRequest(prompt) ->
         NGOC_SI_AI_REASONING_MODEL_NAME
+    // One-name singer identification is a focused audio/video classification task.
+    // Gemini 3.8 Flash supports video input and avoids Hydrogen's fixed HIGH thinking.
+    isNgocSiAiQuickSingerIdentificationRequest(prompt) ->
+        NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME
     isNgocSiAiMultimodalVideoAnalysisRequest(prompt) -> NGOC_SI_AI_REASONING_MODEL_NAME
     forceMultimodalReasoning -> NGOC_SI_AI_REASONING_MODEL_NAME
     // Substantive questions and short contextual follow-ups benefit from the stronger
@@ -483,10 +487,12 @@ internal fun selectNgocSiAiGenerationThinkingLevel(
     forceMultimodalReasoning: Boolean = false
 ): ThinkingLevel {
     val requestedLevel = selectNgocSiAiThinkingLevel(prompt)
-    return when (modelName) {
-        NGOC_SI_AI_FAST_CHAT_MODEL_NAME -> ThinkingLevel.MINIMAL
-        NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME -> ThinkingLevel.MEDIUM
-        NGOC_SI_AI_REASONING_MODEL_NAME -> ThinkingLevel.HIGH
+    return when {
+        modelName == NGOC_SI_AI_FAST_CHAT_MODEL_NAME -> ThinkingLevel.MINIMAL
+        modelName == NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME &&
+            isNgocSiAiQuickSingerIdentificationRequest(prompt) -> ThinkingLevel.LOW
+        modelName == NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME -> ThinkingLevel.MEDIUM
+        modelName == NGOC_SI_AI_REASONING_MODEL_NAME -> ThinkingLevel.HIGH
         else -> requestedLevel
     }
 }
@@ -509,6 +515,7 @@ internal fun requiresMaximumNgocSiAiThinking(prompt: String): Boolean {
 }
 
 internal const val NGOC_SI_AI_SHORT_REPLY_MAX_OUTPUT_TOKENS = 384
+internal const val NGOC_SI_AI_SINGER_IDENTIFICATION_MAX_OUTPUT_TOKENS = 1_024
 internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_OUTPUT_TOKENS = 1_024
 internal const val NGOC_SI_AI_VIDEO_OVERVIEW_MAX_OUTPUT_TOKENS = 4_096
 internal const val NGOC_SI_AI_KNOWLEDGE_REPLY_MAX_OUTPUT_TOKENS = 768
@@ -762,7 +769,7 @@ internal fun selectNgocSiAiMaxOutputTokens(
         isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest(prompt) ->
         NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_OUTPUT_TOKENS
     forceMultimodalReasoning && isNgocSiAiQuickSingerIdentificationRequest(prompt) ->
-        NGOC_SI_AI_SHORT_REPLY_MAX_OUTPUT_TOKENS
+        NGOC_SI_AI_SINGER_IDENTIFICATION_MAX_OUTPUT_TOKENS
     forceMultimodalReasoning && isNgocSiAiQuickVideoOverviewRequest(prompt) ->
         NGOC_SI_AI_VIDEO_OVERVIEW_MAX_OUTPUT_TOKENS
     selectNgocSiAiThinkingLevel(prompt) == ThinkingLevel.HIGH -> NGOC_SI_AI_DEEP_REPLY_MAX_OUTPUT_TOKENS
