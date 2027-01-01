@@ -2068,4 +2068,31 @@ class NgocSiAiRemotePolicyTest {
         assertTrue(textStarted.contains("video YouTube vẫn có thể tiếp tục phát"))
     }
 
+
+    @Test
+    fun outerVideoDeadlineLeavesRoomForStreamStageDiagnostic() {
+        val prompt = "AI, phân tích video đang phát"
+        val streamDeadline = selectNgocSiAiRemoteTimeoutMillis(
+            prompt,
+            forceMultimodalReasoning = true
+        )
+        val outerDeadline = selectNgocSiAiOuterRemoteTimeoutMillis(
+            prompt,
+            forceMultimodalReasoning = true
+        )
+        assertEquals(
+            NGOC_SI_AI_VIDEO_STREAM_TIMEOUT_GRACE_MILLIS,
+            outerDeadline - streamDeadline
+        )
+        assertEquals(150_000L, outerDeadline)
+    }
+
+    @Test
+    fun ordinaryChatKeepsItsExistingOuterDeadline() {
+        val prompt = "Xin chào"
+        assertEquals(
+            selectNgocSiAiRemoteTimeoutMillis(prompt),
+            selectNgocSiAiOuterRemoteTimeoutMillis(prompt)
+        )
+    }
 }
