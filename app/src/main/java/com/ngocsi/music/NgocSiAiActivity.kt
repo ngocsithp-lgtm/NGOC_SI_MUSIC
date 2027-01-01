@@ -3035,7 +3035,7 @@ private fun NgocSiAiPreviewScreen(
                     isNgocSiAiYoutubeMultimodalAnalysisRequest(entryContext, clean, history) ||
                         youtubeSingerIdentificationQuestion ||
                         geminiOnlyVideoDiagnosticRequest
-                val requestTimeoutMillis = selectNgocSiAiRemoteTimeoutMillis(
+                val requestTimeoutMillis = selectNgocSiAiOuterRemoteTimeoutMillis(
                     clean,
                     forceMultimodalReasoning = forceMultimodalReasoning
                 )
