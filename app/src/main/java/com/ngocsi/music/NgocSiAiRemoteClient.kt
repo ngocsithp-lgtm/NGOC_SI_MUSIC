@@ -24,6 +24,7 @@ import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
 import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -547,7 +548,13 @@ internal class NgocSiAiRemoteClient(context: Context) {
                 )
                 val streamedVideoAnswer = StringBuilder()
                 try {
-                    model.generateContentStream(multimodalUserMessage).collect { chunk ->
+                    withTimeout(
+                        selectNgocSiAiRemoteTimeoutMillis(
+                            newestUserMessage.content,
+                            forceMultimodalReasoning = forceMultimodalReasoning
+                        )
+                    ) {
+                        model.generateContentStream(multimodalUserMessage).collect { chunk ->
                         videoChunkCount++
                         val elapsed = android.os.SystemClock.elapsedRealtime() - videoStreamStartedAt
                         if (!firstVideoChunkLogged) {
@@ -562,6 +569,7 @@ internal class NgocSiAiRemoteClient(context: Context) {
                             }
                             streamedVideoAnswer.append(textChunk)
                             onPartialResponse(streamedVideoAnswer.toString())
+                        }
                         }
                     }
                     val elapsed = android.os.SystemClock.elapsedRealtime() - videoStreamStartedAt
