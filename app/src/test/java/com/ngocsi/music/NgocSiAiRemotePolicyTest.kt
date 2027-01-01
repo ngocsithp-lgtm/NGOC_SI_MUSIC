@@ -59,6 +59,32 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
+    fun quickSingerIdentificationUsesCompactAudioEvidenceInstructions() {
+        val instruction = NGOC_SI_AI_QUICK_SINGER_IDENTIFICATION_SYSTEM_INSTRUCTIONS
+        assertTrue(instruction.contains("Chỉ dùng âm thanh thực sự"))
+        assertTrue(instruction.contains("không suy đoán từ tiêu đề"))
+        assertTrue(instruction.contains("tối đa hai câu"))
+        assertTrue(instruction.contains("chưa xác định được"))
+        assertTrue(isNgocSiAiQuickSingerIdentificationRequest("cho tôi biết ai đang hát"))
+        assertEquals(
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
+            selectNgocSiAiModelName("cho tôi biết ai đang hát", forceMultimodalReasoning = true)
+        )
+        assertEquals(
+            ThinkingLevel.MEDIUM,
+            selectNgocSiAiGenerationThinkingLevel(
+                "cho tôi biết ai đang hát",
+                modelName = NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
+                forceMultimodalReasoning = true
+            )
+        )
+        assertEquals(
+            1_024,
+            selectNgocSiAiMaxOutputTokens("cho tôi biết ai đang hát", forceMultimodalReasoning = true)
+        )
+    }
+
+    @Test
     fun currentSongTitleAndSingerQuestionsRequireMultimodalVideoEvidence() {
         val titlePrompt = "AI, tên bài hát đang nghe là gì?"
         val singerPrompt = "AI, ai đang hát bài này?"
