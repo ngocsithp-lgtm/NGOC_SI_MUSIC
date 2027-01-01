@@ -338,10 +338,17 @@ internal class NgocSiAiRemoteClient(context: Context) {
                 modelName = selectedModelName,
                 generationConfig = responseConfig,
                 systemInstruction = if (multimodalUserMessage != null && !offersAppCommandTool) {
+                    // Keep focused singer identification concise and evidence-first.
+                    // Detailed video analysis retains the broader visual/audio instruction set.
+                    val videoSystemInstructions =
+                        if (isNgocSiAiQuickSingerIdentificationRequest(newestUserMessage.content)) {
+                            NGOC_SI_AI_QUICK_SINGER_IDENTIFICATION_SYSTEM_INSTRUCTIONS
+                        } else {
+                            NGOC_SI_AI_VIDEO_ANALYSIS_SYSTEM_INSTRUCTIONS
+                        }
                     // A video-analysis turn is stateless at the Gemini chat layer:
-                    // compact context is placed beside the video, avoiding a long
-                    // transcript and the general-purpose app-agent instruction bundle.
-                    content { text(NGOC_SI_AI_VIDEO_ANALYSIS_SYSTEM_INSTRUCTIONS) }
+                    // compact context is placed beside the video, avoiding a long transcript.
+                    content { text(videoSystemInstructions) }
                 } else {
                     content {
                         val savedMemories = decodeNgocSiAiMemory(
