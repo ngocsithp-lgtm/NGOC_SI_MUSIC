@@ -489,8 +489,7 @@ internal fun selectNgocSiAiGenerationThinkingLevel(
     val requestedLevel = selectNgocSiAiThinkingLevel(prompt)
     return when {
         modelName == NGOC_SI_AI_FAST_CHAT_MODEL_NAME -> ThinkingLevel.MINIMAL
-        modelName == NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME &&
-            isNgocSiAiQuickSingerIdentificationRequest(prompt) -> ThinkingLevel.LOW
+        // Gemini 3.8 Flash does not support LOW; MEDIUM is its supported minimum.
         modelName == NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME -> ThinkingLevel.MEDIUM
         modelName == NGOC_SI_AI_REASONING_MODEL_NAME -> ThinkingLevel.HIGH
         else -> requestedLevel
