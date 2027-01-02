@@ -515,7 +515,7 @@ class NgocSiAiRemotePolicyTest {
     @Test
     fun explicitVideoCapabilityDiagnosticUsesOnlyThePublicSampleUrl() {
         assertEquals(
-            "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "https://www.testingfile.com/samples/mp4/flower.mp4",
             NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI
         )
         assertTrue(isNgocSiAiVideoCapabilityDiagnosticRequest("AI, kiểm tra kết nối video mẫu."))
@@ -526,6 +526,8 @@ class NgocSiAiRemotePolicyTest {
         val samplePrompt = buildNgocSiAiVideoCapabilityDiagnosticPrompt("Kiểm tra video mẫu")
         assertTrue(samplePrompt.contains("video MP4 mẫu"))
         assertTrue(samplePrompt.contains("Đã nhận video mẫu"))
+        assertTrue(samplePrompt.contains("AUDIO_NOT_CONFIRMED"))
+        assertTrue(samplePrompt.contains("phân loại là lời nói, nhạc hay âm thanh môi trường"))
     }
 
     @Test
@@ -627,7 +629,7 @@ class NgocSiAiRemotePolicyTest {
     @Test
     fun videoDiagnosticUsesACompactPublicMp4Sample() {
         assertEquals(
-            "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "https://www.testingfile.com/samples/mp4/flower.mp4",
             NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI
         )
         assertEquals(14L * 1024L * 1024L, NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_INLINE_BYTES)
@@ -2040,7 +2042,7 @@ class NgocSiAiRemotePolicyTest {
     @Test
     fun shortCc0VideoCanaryUsesCompactPublicSample() {
         assertEquals(
-            "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "https://www.testingfile.com/samples/mp4/flower.mp4",
             NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI
         )
         assertEquals(14L * 1024L * 1024L, NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_INLINE_BYTES)
