@@ -587,6 +587,18 @@ internal fun isNgocSiAiQuickVideoOverviewRequest(prompt: String): Boolean {
  * Keep requests for vocal analysis, comparisons, lyrics, timestamps or explicit evidence
  * on the stronger Flash path.
  */
+/** Detailed singer evidence requests need separate speaker/time evidence, not a compact name-only reply. */
+internal fun isNgocSiAiDetailedSingerEvidenceRequest(prompt: String): Boolean {
+    val normalized = normalizeNgocSiAiVoicePhrase(prompt)
+    val detailedEvidenceMarkers = listOf(
+        "giong nam", "giong nu", "giong nam va giong nu",
+        "thoi diem tung nguoi hat", "tung nguoi hat",
+        "bang chung am thanh", "dau hieu am thanh",
+        "moc thoi gian", "thoi gian tung nguoi"
+    )
+    return detailedEvidenceMarkers.any(normalized::contains)
+}
+
 internal fun isNgocSiAiQuickSingerIdentificationRequest(prompt: String): Boolean {
     if (!NgocSiAiPlaybackQuestionRules.isYoutubeSingerIdentificationQuestion(prompt, "YouTube")) {
         return false
@@ -798,7 +810,10 @@ internal fun selectNgocSiAiMaxOutputTokens(
         NGOC_SI_AI_SINGER_IDENTIFICATION_MAX_OUTPUT_TOKENS
     forceMultimodalReasoning && isNgocSiAiQuickVideoOverviewRequest(prompt) ->
         NGOC_SI_AI_VIDEO_OVERVIEW_MAX_OUTPUT_TOKENS
-    forceMultimodalReasoning && isNgocSiAiMultimodalVideoAnalysisRequest(prompt) ->
+    forceMultimodalReasoning && (
+        isNgocSiAiMultimodalVideoAnalysisRequest(prompt) ||
+            isNgocSiAiDetailedSingerEvidenceRequest(prompt)
+        ) ->
         NGOC_SI_AI_DETAILED_VIDEO_MAX_OUTPUT_TOKENS
     selectNgocSiAiThinkingLevel(prompt) == ThinkingLevel.HIGH -> NGOC_SI_AI_DEEP_REPLY_MAX_OUTPUT_TOKENS
     selectNgocSiAiThinkingLevel(prompt) == ThinkingLevel.MEDIUM || forceMultimodalReasoning ->
