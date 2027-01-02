@@ -86,12 +86,12 @@ internal const val NGOC_SI_AI_SINGER_IDENTIFICATION_TIMEOUT_MILLIS = 120_000L
 internal const val NGOC_SI_AI_VIDEO_STREAM_TIMEOUT_GRACE_MILLIS = 30_000L
 
 /**
- * Small public CC0 MP4 canary used for the explicit inline-video diagnostic.
- * The Firebase documentation sample is larger than this app's safe inline cap.
- * The runtime guard still checks the actual response size before building the request.
+ * Small public MP4 canary with an AAC audio track, used for the explicit inline-video
+ * diagnostic. The sample catalog identifies this 5-second H.264 clip as CC0 and
+ * AAC-enabled. The runtime guard still checks the actual response size before upload.
  */
 internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI =
-    "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+    "https://www.testingfile.com/samples/mp4/flower.mp4"
 
 internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_INLINE_BYTES = 14L * 1024L * 1024L
 
@@ -290,8 +290,9 @@ internal fun isNgocSiAiVideoCapabilityDiagnosticRequest(prompt: String): Boolean
 
 internal fun buildNgocSiAiVideoCapabilityDiagnosticPrompt(userPrompt: String): String =
     "Đây là phép thử kỹ thuật với một video MP4 mẫu, không phải video YouTube đang phát. " +
-        "Hãy xác nhận bạn thực sự đọc được video bằng một câu ngắn mô tả cảnh nhìn thấy. " +
-        "Chỉ nêu âm thanh nếu đã thực sự nghe và xác minh; không suy đoán. " +
+        "Hãy xác nhận riêng hai phần: mô tả một chi tiết hình ảnh thực sự nhìn thấy; sau đó kiểm tra có nghe được âm thanh hay không. " +
+        "Nếu có âm thanh, phân loại là lời nói, nhạc hay âm thanh môi trường; chỉ chép lời nói khi nghe rõ và nêu mốc thời gian. " +
+        "Nếu không nghe được, ghi 'AUDIO_NOT_CONFIRMED'; không suy đoán từ hình ảnh hoặc metadata. " +
         "Bắt đầu bằng 'Đã nhận video mẫu' chỉ khi nội dung video đã được đọc. " +
         "Yêu cầu: " + userPrompt.take(160)
 
