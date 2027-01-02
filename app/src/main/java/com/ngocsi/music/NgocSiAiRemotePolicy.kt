@@ -471,15 +471,13 @@ internal fun selectNgocSiAiModelName(
     offersAppCommandTool: Boolean = false,
     forceMultimodalReasoning: Boolean = false
 ): String = when {
-    // Use Gemini 4 Hydrogen for video canaries and all attached-video analysis.
-    // Keep Flash-Lite for lightweight text chat and simple app commands.
-    // URL-ingestion diagnostics need a compact visual confirmation, not deep reasoning.
-    // Use the medium-thinking multimodal model so internal reasoning does not consume
-    // the small response budget before the diagnostic can describe the video.
-    isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest(prompt) ->
+    // Both explicit video canaries use Gemini 3.8 Flash at MEDIUM thinking.
+    // The previous Hydrogen/HIGH route produced no first stream chunk within 120s
+    // on the real-device MP4 test, so the diagnostic must use the faster video model.
+    // Keep this change scoped to the canary; normal video analysis retains its own route.
+    isNgocSiAiYoutubeUrlCapabilityDiagnosticRequest(prompt) ||
+        isNgocSiAiVideoCapabilityDiagnosticRequest(prompt) ->
         NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME
-    isNgocSiAiVideoCapabilityDiagnosticRequest(prompt) ->
-        NGOC_SI_AI_REASONING_MODEL_NAME
     // Singer-separated evidence reports need audio/video understanding, but not
     // Hydrogen's maximum HIGH thinking budget. Gemini 3.8 Flash supports video input
     // and leaves more of the output budget for speaker labels and timestamps.
