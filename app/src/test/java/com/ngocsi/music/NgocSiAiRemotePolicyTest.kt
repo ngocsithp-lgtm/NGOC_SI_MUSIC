@@ -123,6 +123,19 @@ class NgocSiAiRemotePolicyTest {
         )
 
         // Match the exact short wording shown in the user's YouTube chat screenshot.
+        // Include the user's longer natural-language wording with an explicit request for audible clues.
+        val audibleCluesPrompt =
+            "Cho tôi biết ai đang hát và nêu dấu hiệu âm thanh để xác định."
+        assertTrue(isNgocSiAiQuickSingerIdentificationRequest(audibleCluesPrompt))
+        assertEquals(
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
+            selectNgocSiAiModelName(audibleCluesPrompt, forceMultimodalReasoning = true)
+        )
+        assertEquals(
+            NGOC_SI_AI_SINGER_IDENTIFICATION_TIMEOUT_MILLIS,
+            selectNgocSiAiRemoteTimeoutMillis(audibleCluesPrompt, forceMultimodalReasoning = true)
+        )
+
         val screenshotPrompt = "cho tôi biết ai đang hát"
         assertTrue(isNgocSiAiQuickSingerIdentificationRequest(screenshotPrompt))
         assertEquals(
