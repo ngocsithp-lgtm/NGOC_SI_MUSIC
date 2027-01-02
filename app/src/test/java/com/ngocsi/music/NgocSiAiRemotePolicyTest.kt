@@ -195,6 +195,20 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
+    fun detailedSingerEvidenceInstructionsRequireRealAudioAndNonInventedTimestamps() {
+        val instruction = NGOC_SI_AI_DETAILED_SINGER_EVIDENCE_SYSTEM_INSTRUCTIONS
+        assertTrue(instruction.contains("Giọng nam và Giọng nữ"))
+        assertTrue(instruction.contains("không tự tạo mốc thời gian"))
+        assertTrue(instruction.contains("Chỉ nêu tên ca sĩ nếu âm thanh đủ rõ"))
+        assertTrue(instruction.contains("không đưa ra tên ca sĩ hay mốc thời gian giả định"))
+        assertTrue(
+            isNgocSiAiDetailedSingerEvidenceRequest(
+                "AI, hãy phân tích riêng giọng nam và giọng nữ, cho biết thời điểm từng người hát và bằng chứng âm thanh."
+            )
+        )
+    }
+
+    @Test
     fun separateMaleFemaleSingerEvidenceGetsExpandedVideoOutputBudget() {
         val prompt =
             "AI, hãy phân tích riêng giọng nam và giọng nữ, cho biết thời điểm từng người hát và bằng chứng âm thanh."
