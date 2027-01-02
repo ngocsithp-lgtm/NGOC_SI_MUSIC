@@ -2067,6 +2067,31 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
+    fun stoppedResponseSourceClassificationKeepsInlineMp4SeparateFromYoutube() {
+        assertFalse(
+            isNgocSiAiYoutubeUrlInputForStoppedResponse(
+                youtubeUrlCapabilityDiagnosticRequested = false,
+                youtubeVideoAnalysisUri = null,
+                videoCapabilityDiagnosticRequested = true
+            )
+        )
+        assertTrue(
+            isNgocSiAiYoutubeUrlInputForStoppedResponse(
+                youtubeUrlCapabilityDiagnosticRequested = true,
+                youtubeVideoAnalysisUri = NGOC_SI_AI_YOUTUBE_DIAGNOSTIC_SAMPLE_URI,
+                videoCapabilityDiagnosticRequested = false
+            )
+        )
+        assertTrue(
+            isNgocSiAiYoutubeUrlInputForStoppedResponse(
+                youtubeUrlCapabilityDiagnosticRequested = false,
+                youtubeVideoAnalysisUri = "https://www.youtube.com/watch?v=test",
+                videoCapabilityDiagnosticRequested = false
+            )
+        )
+    }
+
+    @Test
     fun responseStoppedExceptionUsesStructuredFirebaseReasonWithoutLeakingProviderText() {
         val promptBlocked = buildNgocSiAiResponseStoppedDiagnostic(
             isYoutubeUrlInput = true,
