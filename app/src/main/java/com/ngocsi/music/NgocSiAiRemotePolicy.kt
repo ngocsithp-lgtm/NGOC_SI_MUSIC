@@ -478,6 +478,11 @@ internal fun selectNgocSiAiModelName(
         NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME
     isNgocSiAiVideoCapabilityDiagnosticRequest(prompt) ->
         NGOC_SI_AI_REASONING_MODEL_NAME
+    // Singer-separated evidence reports need audio/video understanding, but not
+    // Hydrogen's maximum HIGH thinking budget. Gemini 3.8 Flash supports video input
+    // and leaves more of the output budget for speaker labels and timestamps.
+    isNgocSiAiDetailedSingerEvidenceRequest(prompt) ->
+        NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME
     // One-name singer identification is a focused audio/video classification task.
     // Gemini 3.8 Flash supports video input and avoids Hydrogen's fixed HIGH thinking.
     isNgocSiAiQuickSingerIdentificationRequest(prompt) ->
