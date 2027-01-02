@@ -101,10 +101,10 @@ internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_INLINE_BYTES = 14L * 1024L * 
  */
 internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_SYSTEM_INSTRUCTIONS =
     "Bạn đang thực hiện phép thử kỹ thuật MP4 ngắn. Chỉ trả lời bằng tiếng Việt, tối đa 3 gạch đầu dòng và 80 từ. " +
-        "Xác nhận riêng: hình ảnh có đọc được không; có thực sự nghe thấy tiếng beep không. " +
-        "Chỉ báo số lần hoặc mốc thời gian beep nếu âm thanh thực sự được tiếp nhận và nghe thấy. " +
+        "Xác nhận riêng: hình ảnh có đọc được không; có thực sự nghe thấy tiếng beep trong dữ liệu âm thanh đính kèm riêng không. " +
+        "Chỉ báo số lần hoặc mốc thời gian beep nếu thực sự nghe được từ dữ liệu âm thanh. " +
         "Nếu không có bằng chứng âm thanh, ghi chính xác AUDIO_NOT_CONFIRMED. " +
-        "Không suy đoán từ metadata, tên tệp, hình ảnh hoặc mô tả mẫu; không phân tích lan man.";
+        "Không suy đoán từ metadata, tên tệp, hình ảnh, codec hoặc thông tin kỳ vọng về mẫu; không phân tích lan man.";
 
 internal const val NGOC_SI_AI_VIDEO_ANALYSIS_SYSTEM_INSTRUCTIONS =
     "Bạn là NGỌC SĨ AI, trợ lý phân tích âm thanh và hình ảnh video bằng tiếng Việt. " +
@@ -304,13 +304,13 @@ internal fun isNgocSiAiVideoCapabilityDiagnosticRequest(prompt: String): Boolean
 }
 
 internal fun buildNgocSiAiVideoCapabilityDiagnosticPrompt(userPrompt: String): String =
-    "Đây là phép thử kỹ thuật với một video MP4 mẫu 10 giây, không phải video YouTube đang phát. " +
-        "Mẫu được công bố có tiếng beep AAC lặp lại mỗi giây; hãy kiểm tra độc lập xem thực sự nghe/nhận được tiếng beep đó hay không. " +
-        "Mô tả riêng một chi tiết hình ảnh thực sự nhìn thấy. Nếu nghe thấy beep, nêu số lần hoặc mốc thời gian gần đúng; không gọi beep là lời nói hay nhạc. " +
-        "Nếu có âm thanh khác, phân loại chính xác; chỉ chép lời nói khi nghe rõ và nêu mốc thời gian. " +
-        "Nếu không nghe được, ghi 'AUDIO_NOT_CONFIRMED'; không suy đoán từ hình ảnh hoặc metadata. " +
-        "Trả lời tối đa 3 gạch đầu dòng, không quá 80 từ; ưu tiên kết luận nghe beep trước. " +
-        "Bắt đầu bằng 'Đã nhận video mẫu' chỉ khi nội dung video đã được đọc. " +
+    "Đây là phép thử kỹ thuật với video MP4 mẫu 10 giây, không phải video YouTube đang phát. " +
+        "Hãy kiểm tra trực tiếp dữ liệu âm thanh được gửi kèm và cho biết có nghe thấy tín hiệu beep hay không. " +
+        "Mô tả một chi tiết hình ảnh thực sự nhìn thấy. Nếu nghe được beep, nêu số lần hoặc mốc thời gian gần đúng; không gọi beep là lời nói hay nhạc. " +
+        "Nếu có âm thanh khác, phân loại chính xác; chỉ chép lời nói khi nghe rõ. " +
+        "Nếu không nghe được âm thanh, ghi chính xác 'AUDIO_NOT_CONFIRMED'; không suy đoán từ hình ảnh, metadata hoặc thông tin kỳ vọng về mẫu. " +
+        "Trả lời tối đa 3 gạch đầu dòng, không quá 80 từ; ưu tiên kết luận âm thanh trước. " +
+        "Bắt đầu bằng 'Đã nhận video mẫu' chỉ khi nội dung hình ảnh hoặc âm thanh thực sự được đọc. " +
         "Yêu cầu: " + userPrompt.take(160)
 
 /** Detect a deliberate check of the public YouTube URL ingestion path. */
