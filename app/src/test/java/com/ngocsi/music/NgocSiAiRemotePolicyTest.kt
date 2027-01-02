@@ -2148,6 +2148,20 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
+    fun outerVideoDeadlineDiagnosticSeparatesAppDeadlineFromGeminiStreamBudget() {
+        val prompt = "AI, phân tích video đang phát"
+        val message = ngocSiAiRemoteTimeoutMessage(
+            prompt,
+            forceMultimodalReasoning = true,
+            outerDeadlineMillis = 150_000L
+        )
+        assertTrue(message.contains("hết thời gian chờ tổng sau 150 giây"))
+        assertTrue(message.contains("luồng phân tích là 120 giây"))
+        assertTrue(message.contains("chưa xác định được thời gian bị tiêu tốn"))
+        assertTrue(message.contains("VIDEO_ANALYSIS_TIMEOUT"))
+    }
+
+    @Test
     fun ordinaryChatKeepsItsExistingOuterDeadline() {
         val prompt = "Xin chào"
         assertEquals(
