@@ -215,6 +215,18 @@ class NgocSiAiRemotePolicyTest {
 
         assertTrue(isNgocSiAiDetailedSingerEvidenceRequest(prompt))
         assertEquals(
+            NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
+            selectNgocSiAiModelName(prompt, forceMultimodalReasoning = true)
+        )
+        assertEquals(
+            ThinkingLevel.MEDIUM,
+            selectNgocSiAiGenerationThinkingLevel(
+                prompt,
+                modelName = NGOC_SI_AI_MEDIUM_REASONING_MODEL_NAME,
+                forceMultimodalReasoning = true
+            )
+        )
+        assertEquals(
             NGOC_SI_AI_DETAILED_VIDEO_MAX_OUTPUT_TOKENS,
             selectNgocSiAiMaxOutputTokens(prompt, forceMultimodalReasoning = true)
         )
