@@ -616,7 +616,8 @@ internal class NgocSiAiRemoteClient(context: Context) {
                     NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG,
                     "stage=stream_collect_started model=$selectedModelName " +
                         "input=${if (diagnosticVideoBytes != null) "inline_mp4_sample" else "youtube_url"} " +
-                        "sample_bytes=${diagnosticVideoBytes?.size ?: 0}"
+                        "sample_bytes=${diagnosticVideoBytes?.size ?: 0} " +
+                        "audio_sidecar_bytes=${diagnosticAudioWavBytes?.size ?: 0}"
                 )
                 val streamedVideoAnswer = StringBuilder()
                 try {
