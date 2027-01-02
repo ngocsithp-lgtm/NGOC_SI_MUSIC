@@ -529,6 +529,9 @@ class NgocSiAiRemotePolicyTest {
         assertTrue(samplePrompt.contains("AUDIO_NOT_CONFIRMED"))
         assertTrue(samplePrompt.contains("tiếng beep AAC lặp lại mỗi giây"))
         assertTrue(samplePrompt.contains("không gọi beep là lời nói hay nhạc"))
+        assertTrue(samplePrompt.contains("tối đa 3 gạch đầu dòng"))
+        assertTrue(NGOC_SI_AI_VIDEO_DIAGNOSTIC_SYSTEM_INSTRUCTIONS.contains("AUDIO_NOT_CONFIRMED"))
+        assertTrue(NGOC_SI_AI_VIDEO_DIAGNOSTIC_SYSTEM_INSTRUCTIONS.contains("80 từ"))
     }
 
     @Test
