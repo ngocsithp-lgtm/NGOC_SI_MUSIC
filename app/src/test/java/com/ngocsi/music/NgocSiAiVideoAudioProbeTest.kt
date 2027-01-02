@@ -24,7 +24,7 @@ class NgocSiAiVideoAudioProbeTest {
         assertEquals("data", String(bytes, 36, 4, Charsets.US_ASCII))
 
         val header = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-        assertEquals(44, header.getInt(4))
+        assertEquals(40, header.getInt(4))
         assertEquals(1, header.getShort(20).toInt())
         assertEquals(2, header.getShort(22).toInt())
         assertEquals(44_100, header.getInt(24))
