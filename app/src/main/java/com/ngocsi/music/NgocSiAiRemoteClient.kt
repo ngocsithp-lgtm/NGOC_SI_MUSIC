@@ -314,6 +314,8 @@ internal class NgocSiAiRemoteClient(context: Context) {
                     "và xác nhận có hay không tiếng beep; không dựa vào metadata hoặc thông tin mô tả mẫu."
             diagnosticAudioProbe?.status == NgocSiAiVideoAudioProbeStatus.NO_AUDIO_TRACK ->
                 "Android không tìm thấy track âm thanh trong MP4; không được tuyên bố đã nghe thấy beep."
+            diagnosticAudioProbe?.status == NgocSiAiVideoAudioProbeStatus.DECODED ->
+                "Android đã giải mã track âm thanh nhưng WAV bị lược bỏ vì tổng dữ liệu vượt giới hạn yêu cầu."
             diagnosticAudioProbe?.status == NgocSiAiVideoAudioProbeStatus.AUDIO_TOO_LARGE ->
                 "Track âm thanh đã được tìm thấy nhưng phần PCM vượt giới hạn an toàn nên chưa gửi WAV riêng."
             diagnosticAudioProbe?.status == NgocSiAiVideoAudioProbeStatus.UNSUPPORTED_PCM_FORMAT ->
@@ -340,7 +342,7 @@ internal class NgocSiAiRemoteClient(context: Context) {
                 diagnosticAudioWavBytes?.let { inlineData(it, "audio/wav") }
                 text(
                     buildNgocSiAiVideoCapabilityDiagnosticPrompt(newestUserMessage.content) +
-                        "\\n\\n" + diagnosticAudioInstruction
+                        "\n\n" + diagnosticAudioInstruction
                 )
             }
             videoInputUri != null -> content("user") {
