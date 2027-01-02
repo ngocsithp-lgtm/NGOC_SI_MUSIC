@@ -526,6 +526,8 @@ internal const val NGOC_SI_AI_SHORT_REPLY_MAX_OUTPUT_TOKENS = 384
 internal const val NGOC_SI_AI_SINGER_IDENTIFICATION_MAX_OUTPUT_TOKENS = 1_024
 internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_OUTPUT_TOKENS = 1_024
 internal const val NGOC_SI_AI_VIDEO_OVERVIEW_MAX_OUTPUT_TOKENS = 4_096
+// Detailed audio/video evidence reports need room for speaker-separated timestamps and caveats.
+internal const val NGOC_SI_AI_DETAILED_VIDEO_MAX_OUTPUT_TOKENS = 8_192
 internal const val NGOC_SI_AI_KNOWLEDGE_REPLY_MAX_OUTPUT_TOKENS = 768
 internal const val NGOC_SI_AI_COMPLEX_REPLY_MAX_OUTPUT_TOKENS = 1_024
 internal const val NGOC_SI_AI_DEEP_REPLY_MAX_OUTPUT_TOKENS = 2_048
@@ -796,6 +798,8 @@ internal fun selectNgocSiAiMaxOutputTokens(
         NGOC_SI_AI_SINGER_IDENTIFICATION_MAX_OUTPUT_TOKENS
     forceMultimodalReasoning && isNgocSiAiQuickVideoOverviewRequest(prompt) ->
         NGOC_SI_AI_VIDEO_OVERVIEW_MAX_OUTPUT_TOKENS
+    forceMultimodalReasoning && isNgocSiAiMultimodalVideoAnalysisRequest(prompt) ->
+        NGOC_SI_AI_DETAILED_VIDEO_MAX_OUTPUT_TOKENS
     selectNgocSiAiThinkingLevel(prompt) == ThinkingLevel.HIGH -> NGOC_SI_AI_DEEP_REPLY_MAX_OUTPUT_TOKENS
     selectNgocSiAiThinkingLevel(prompt) == ThinkingLevel.MEDIUM || forceMultimodalReasoning ->
         NGOC_SI_AI_COMPLEX_REPLY_MAX_OUTPUT_TOKENS
