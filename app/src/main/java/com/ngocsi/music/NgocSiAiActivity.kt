@@ -3074,7 +3074,8 @@ private fun NgocSiAiPreviewScreen(
                         ngocSiAiRemoteTimeoutMessage(
                             clean,
                             forceMultimodalReasoning = forceMultimodalReasoning,
-                            hasEmittedPartialResponse = latestPartialReply.isNotBlank()
+                            hasEmittedPartialResponse = latestPartialReply.isNotBlank(),
+                            outerDeadlineMillis = requestTimeoutMillis
                         )
                     )
                 }
