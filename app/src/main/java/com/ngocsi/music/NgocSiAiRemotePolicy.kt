@@ -157,6 +157,14 @@ internal fun shouldDownloadNgocSiAiDiagnosticVideoSample(
  * Interpret the structured metadata carried by Firebase's ResponseStoppedException.
  * Only enum-like reasons are surfaced; provider messages and URLs are never exposed.
  */
+/** Classify the stopped response source without treating inline MP4 canaries as YouTube URLs. */
+internal fun isNgocSiAiYoutubeUrlInputForStoppedResponse(
+    youtubeUrlCapabilityDiagnosticRequested: Boolean,
+    youtubeVideoAnalysisUri: String?,
+    videoCapabilityDiagnosticRequested: Boolean
+): Boolean = youtubeUrlCapabilityDiagnosticRequested ||
+    (!videoCapabilityDiagnosticRequested && youtubeVideoAnalysisUri != null)
+
 internal fun buildNgocSiAiResponseStoppedDiagnostic(
     isYoutubeUrlInput: Boolean,
     promptBlockReason: String?,
