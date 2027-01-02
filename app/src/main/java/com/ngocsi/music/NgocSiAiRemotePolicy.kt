@@ -86,12 +86,12 @@ internal const val NGOC_SI_AI_SINGER_IDENTIFICATION_TIMEOUT_MILLIS = 120_000L
 internal const val NGOC_SI_AI_VIDEO_STREAM_TIMEOUT_GRACE_MILLIS = 30_000L
 
 /**
- * Small public MP4 canary with an AAC audio track, used for the explicit inline-video
- * diagnostic. The sample catalog identifies this 5-second H.264 clip as CC0 and
- * AAC-enabled. The runtime guard still checks the actual response size before upload.
+ * Public CC0 MP4 canary with a known audible AAC signal (a beep every second).
+ * This avoids mistaking an AAC stream/container for proof that sound is present.
+ * The runtime guard still checks the actual response size before upload.
  */
 internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_SAMPLE_URI =
-    "https://www.testingfile.com/samples/mp4/flower.mp4"
+    "https://samplefiles-cdn.com/video/mp4/sample-480p-10s.mp4"
 
 internal const val NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_INLINE_BYTES = 14L * 1024L * 1024L
 
@@ -289,9 +289,10 @@ internal fun isNgocSiAiVideoCapabilityDiagnosticRequest(prompt: String): Boolean
 }
 
 internal fun buildNgocSiAiVideoCapabilityDiagnosticPrompt(userPrompt: String): String =
-    "Đây là phép thử kỹ thuật với một video MP4 mẫu, không phải video YouTube đang phát. " +
-        "Hãy xác nhận riêng hai phần: mô tả một chi tiết hình ảnh thực sự nhìn thấy; sau đó kiểm tra có nghe được âm thanh hay không. " +
-        "Nếu có âm thanh, phân loại là lời nói, nhạc hay âm thanh môi trường; chỉ chép lời nói khi nghe rõ và nêu mốc thời gian. " +
+    "Đây là phép thử kỹ thuật với một video MP4 mẫu 10 giây, không phải video YouTube đang phát. " +
+        "Mẫu được công bố có tiếng beep AAC lặp lại mỗi giây; hãy kiểm tra độc lập xem thực sự nghe/nhận được tiếng beep đó hay không. " +
+        "Mô tả riêng một chi tiết hình ảnh thực sự nhìn thấy. Nếu nghe thấy beep, nêu số lần hoặc mốc thời gian gần đúng; không gọi beep là lời nói hay nhạc. " +
+        "Nếu có âm thanh khác, phân loại chính xác; chỉ chép lời nói khi nghe rõ và nêu mốc thời gian. " +
         "Nếu không nghe được, ghi 'AUDIO_NOT_CONFIRMED'; không suy đoán từ hình ảnh hoặc metadata. " +
         "Bắt đầu bằng 'Đã nhận video mẫu' chỉ khi nội dung video đã được đọc. " +
         "Yêu cầu: " + userPrompt.take(160)
