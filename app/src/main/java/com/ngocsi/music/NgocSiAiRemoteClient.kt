@@ -273,10 +273,75 @@ internal class NgocSiAiRemoteClient(context: Context) {
         } else {
             null
         }
+        // Decode the MP4 audio track independently and attach it as WAV. This
+        // separates "the container has an audio track" from Gemini actually hearing it.
+        val diagnosticAudioProbe = if (diagnosticVideoBytes != null) {
+            try {
+                withContext(Dispatchers.IO) {
+                    decodeNgocSiAiVideoAudioTrackToWav(
+                        videoBytes = diagnosticVideoBytes,
+                        cacheDirectory = appContext.cacheDir
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w(
+                    NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG,
+                    "stage=audio_probe_failed exception=" + error.javaClass.simpleName
+                )
+                NgocSiAiVideoAudioProbeResult(
+                    status = NgocSiAiVideoAudioProbeStatus.DECODE_FAILED,
+                    failureType = error.javaClass.simpleName.take(48)
+                )
+            }
+        } else {
+            null
+        }
+        // Keep the combined raw inline payload below 14 MiB so base64 encoding
+        // remains within Gemini's 20 MB request ceiling.
+        val diagnosticAudioWavBytes = diagnosticAudioProbe?.wavBytes?.takeIf { wav ->
+            diagnosticVideoBytes != null &&
+                diagnosticVideoBytes.size.toLong() + wav.size <= NGOC_SI_AI_VIDEO_DIAGNOSTIC_MAX_INLINE_BYTES
+        }
+        val diagnosticAudioInstruction = when {
+            diagnosticAudioWavBytes != null ->
+                "Android đã giải mã riêng track âm thanh thành WAV PCM (" +
+                    (diagnosticAudioProbe?.codec ?: "audio") + ", " +
+                    (diagnosticAudioProbe?.sampleRateHz ?: 0) + " Hz, " +
+                    (diagnosticAudioProbe?.channelCount ?: 0) + " kênh). " +
+                    "Phần WAV đính kèm là âm thanh thực tế trích từ cùng MP4. Hãy nghe trực tiếp WAV này " +
+                    "và xác nhận có hay không tiếng beep; không dựa vào metadata hoặc thông tin mô tả mẫu."
+            diagnosticAudioProbe?.status == NgocSiAiVideoAudioProbeStatus.NO_AUDIO_TRACK ->
+                "Android không tìm thấy track âm thanh trong MP4; không được tuyên bố đã nghe thấy beep."
+            diagnosticAudioProbe?.status == NgocSiAiVideoAudioProbeStatus.AUDIO_TOO_LARGE ->
+                "Track âm thanh đã được tìm thấy nhưng phần PCM vượt giới hạn an toàn nên chưa gửi WAV riêng."
+            diagnosticAudioProbe?.status == NgocSiAiVideoAudioProbeStatus.UNSUPPORTED_PCM_FORMAT ->
+                "Track âm thanh đã được tìm thấy nhưng định dạng PCM giải mã chưa được hỗ trợ để gửi riêng."
+            diagnosticAudioProbe != null ->
+                "Android chưa giải mã được track âm thanh thành WAV riêng (" +
+                    (diagnosticAudioProbe.failureType ?: "unknown") + "). Không được suy ra rằng Gemini đã nghe được âm thanh."
+            else -> "Chưa thực hiện bước tách track âm thanh độc lập."
+        }
+        diagnosticAudioProbe?.let { probe ->
+            Log.i(
+                NGOC_SI_AI_VIDEO_DIAGNOSTIC_LOG_TAG,
+                "stage=audio_probe status=" + probe.status.name +
+                    " codec=" + (probe.codec ?: "none") +
+                    " sample_rate=" + (probe.sampleRateHz ?: 0) +
+                    " channels=" + (probe.channelCount ?: 0) +
+                    " pcm_bytes=" + probe.decodedPcmBytes +
+                    " wav_attached=" + (diagnosticAudioWavBytes != null)
+            )
+        }
         val multimodalUserMessage = when {
             diagnosticVideoBytes != null -> content("user") {
                 inlineData(diagnosticVideoBytes, "video/mp4")
-                text(buildNgocSiAiVideoCapabilityDiagnosticPrompt(newestUserMessage.content))
+                diagnosticAudioWavBytes?.let { inlineData(it, "audio/wav") }
+                text(
+                    buildNgocSiAiVideoCapabilityDiagnosticPrompt(newestUserMessage.content) +
+                        "\\n\\n" + diagnosticAudioInstruction
+                )
             }
             videoInputUri != null -> content("user") {
                 // Gemini resolves the YouTube watch URL as the video source. Use the
