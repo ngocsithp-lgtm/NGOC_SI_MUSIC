@@ -342,6 +342,8 @@ internal class NgocSiAiRemoteClient(context: Context) {
                     // Keep focused singer identification concise and evidence-first.
                     // Detailed video analysis retains the broader visual/audio instruction set.
                     val videoSystemInstructions = when {
+                        videoCapabilityDiagnosticRequested ->
+                            NGOC_SI_AI_VIDEO_DIAGNOSTIC_SYSTEM_INSTRUCTIONS
                         isNgocSiAiQuickSingerIdentificationRequest(newestUserMessage.content) ->
                             NGOC_SI_AI_QUICK_SINGER_IDENTIFICATION_SYSTEM_INSTRUCTIONS
                         isNgocSiAiDetailedSingerEvidenceRequest(newestUserMessage.content) ->
