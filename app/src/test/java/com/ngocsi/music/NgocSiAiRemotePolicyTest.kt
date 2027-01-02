@@ -195,6 +195,27 @@ class NgocSiAiRemotePolicyTest {
     }
 
     @Test
+    fun separateMaleFemaleSingerEvidenceGetsExpandedVideoOutputBudget() {
+        val prompt =
+            "AI, hãy phân tích riêng giọng nam và giọng nữ, cho biết thời điểm từng người hát và bằng chứng âm thanh."
+
+        assertTrue(isNgocSiAiDetailedSingerEvidenceRequest(prompt))
+        assertEquals(
+            NGOC_SI_AI_DETAILED_VIDEO_MAX_OUTPUT_TOKENS,
+            selectNgocSiAiMaxOutputTokens(prompt, forceMultimodalReasoning = true)
+        )
+        assertEquals(8_192, NGOC_SI_AI_DETAILED_VIDEO_MAX_OUTPUT_TOKENS)
+
+        // A short, name-only singer question keeps its compact response budget.
+        val shortSingerPrompt = "AI, cho tôi biết ai đang hát."
+        assertTrue(isNgocSiAiQuickSingerIdentificationRequest(shortSingerPrompt))
+        assertEquals(
+            NGOC_SI_AI_SINGER_IDENTIFICATION_MAX_OUTPUT_TOKENS,
+            selectNgocSiAiMaxOutputTokens(shortSingerPrompt, forceMultimodalReasoning = true)
+        )
+    }
+
+    @Test
     fun extractsOnlyExplicitHttpOrGoogleRpcStatusesFromServerErrors() {
         assertEquals(
             "503",
