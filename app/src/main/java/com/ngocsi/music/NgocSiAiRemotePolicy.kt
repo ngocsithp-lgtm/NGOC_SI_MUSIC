@@ -670,7 +670,8 @@ internal fun selectNgocSiAiOuterRemoteTimeoutMillis(
 internal fun ngocSiAiRemoteTimeoutMessage(
     prompt: String,
     forceMultimodalReasoning: Boolean = false,
-    hasEmittedPartialResponse: Boolean = false
+    hasEmittedPartialResponse: Boolean = false,
+    outerDeadlineMillis: Long? = null
 ): String {
     val isVideoAnalysis =
         forceMultimodalReasoning ||
@@ -686,8 +687,16 @@ internal fun ngocSiAiRemoteTimeoutMessage(
         } else {
             "Ứng dụng chưa nhận được token trả lời đầu tiên; chưa xác minh được Gemini đã đọc xong video hay chưa."
         }
-        "Gemini chưa hoàn tất phân tích video sau $seconds giây. Mã: VIDEO_ANALYSIS_TIMEOUT. " +
-            "$stageMessage Chưa đủ bằng chứng để kết luận lỗi quota hay mạng; video YouTube hiện tại vẫn có thể tiếp tục phát."
+        if (outerDeadlineMillis != null) {
+            val outerSeconds = outerDeadlineMillis.coerceAtLeast(0L) / 1_000L
+            "Ứng dụng đã hết thời gian chờ tổng sau $outerSeconds giây trước khi luồng Gemini hoàn tất. " +
+                "Ngân sách riêng cho luồng phân tích là $seconds giây; chưa xác định được thời gian bị tiêu tốn ở bước khởi tạo, " +
+                "tiếp nhận video YouTube hay xử lý của Gemini. Mã: VIDEO_ANALYSIS_TIMEOUT. " +
+                "$stageMessage Video vẫn có thể tiếp tục phát."
+        } else {
+            "Gemini chưa hoàn tất phân tích video sau $seconds giây. Mã: VIDEO_ANALYSIS_TIMEOUT. " +
+                "$stageMessage Chưa đủ bằng chứng để kết luận lỗi quota hay mạng; video YouTube hiện tại vẫn có thể tiếp tục phát."
+        }
     } else {
         "Máy chủ Gemini chưa hoàn tất câu trả lời sau $seconds giây. " +
             "Hãy thử câu hỏi ngắn hơn hoặc kiểm tra Internet; các lệnh điều khiển trên điện thoại vẫn hoạt động."
