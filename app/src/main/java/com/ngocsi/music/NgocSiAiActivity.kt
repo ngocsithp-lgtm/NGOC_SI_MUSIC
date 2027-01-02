@@ -2917,6 +2917,14 @@ private fun NgocSiAiPreviewScreen(
         val localModelNeedsAppTools = !currentVideoAnalysisRequest &&
             !geminiOnlyVideoDiagnosticRequest &&
             shouldOfferNgocSiAiAppCommandTool(clean, conversation.toList())
+        val hybridRoute = selectNgocSiAiHybridRoute(
+            prompt = clean,
+            localModelInstalled = localModelInstalled,
+            preferLocalModel = preferLocalModel,
+            onlineConfigured = isOnlineConfigured,
+            requiresAppTools = localModelNeedsAppTools,
+            requiresMultimodal = currentVideoAnalysisRequest || geminiOnlyVideoDiagnosticRequest
+        )
         if (preferLocalModel && localModelNeedsAppTools) {
             val safeReply =
                 "Chế độ ưu tiên AI tại máy chỉ trò chuyện và không tự gọi công cụ điều khiển nhiều bước. " +
@@ -2935,12 +2943,7 @@ private fun NgocSiAiPreviewScreen(
             return
         }
 
-        if (localModelInstalled &&
-            !localModelNeedsAppTools &&
-            !currentVideoAnalysisRequest &&
-            !geminiOnlyVideoDiagnosticRequest &&
-            (preferLocalModel || !isOnlineConfigured)
-        ) {
+        if (hybridRoute == NgocSiAiHybridRoute.LOCAL_MODEL) {
             val userTurn = NgocSiAiMessage(role = "user", content = clean)
             conversation.add(userTurn)
             while (conversation.size > NGOC_SI_AI_MAX_HISTORY_MESSAGES) {
@@ -3326,8 +3329,8 @@ private fun NgocSiAiPreviewScreen(
                     Text(
                         "AI tại máy: " + when {
                             !localModelInstalled -> "Chưa cài mô hình Qwen3."
-                            preferLocalModel -> "Đã cài và đang được ưu tiên."
-                            else -> "Đã cài, dùng làm dự phòng văn bản."
+                            preferLocalModel -> "Đã cài và đang được ưu tiên theo chế độ tại máy."
+                            else -> "Đã cài; AUTO dùng Qwen cho hội thoại đơn giản, Gemini cho yêu cầu phức tạp."
                         },
                         color = NgocSiVisuals.TextSecondary
                     )
