@@ -674,7 +674,7 @@ internal class NgocSiAiRemoteClient(context: Context) {
             // Preserve only documented reason enums; never surface raw provider messages.
             val stoppedResponse = stopped.response
             val safeMessage = buildNgocSiAiResponseStoppedDiagnostic(
-                isYoutubeUrlInput = youtubeVideoAnalysisUri != null,
+                isYoutubeUrlInput = youtubeUrlCapabilityDiagnosticRequested || videoInputUri != null,
                 promptBlockReason = stoppedResponse.promptFeedback?.blockReason?.toString(),
                 finishReason = stoppedResponse.candidates.firstOrNull()?.finishReason?.name
             )
